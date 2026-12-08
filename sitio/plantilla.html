@@ -272,6 +272,25 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 .hz.g{border-left-color:var(--giro)}.hz.y{border-left-color:var(--amarillo)}
 .hz .k{display:block;font-size:clamp(30px,4vw,42px);font-weight:800;line-height:1.05;margin:4px 0 8px}
 .hz .kl{font-size:13.5px;color:var(--mute)}
+.hzc{background:var(--bg);border-radius:8px;padding:16px 16px 12px;margin:10px 0 16px}
+.hzc .cap{font-size:12.5px;color:var(--mute);margin:8px 0 0}
+.stk{display:flex;gap:2px;height:46px}.stk>div{height:100%;display:flex;flex-direction:column;justify-content:center;padding:0 8px;color:#fff;font-size:12.5px;line-height:1.2;overflow:hidden;white-space:nowrap;cursor:default}
+.stk>div:first-child{border-radius:5px 0 0 5px}.stk>div:last-child{border-radius:0 5px 5px 0}.stk b{font-size:14px}
+.brk{display:flex;gap:2px;margin-top:6px;font-size:12.5px;color:var(--mute)}.brk>div{border-top:2px solid var(--line);padding-top:4px;text-align:center}
+.brk>div.inv{border-color:var(--ink);color:var(--ink);font-weight:600}
+.db{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) minmax(0,5.5em);gap:6px 12px;align-items:center}
+.db .dbr{display:contents}.db .l{font-size:13.5px;line-height:1.2}.db .v{font-size:13px;text-align:right}
+.db .tr{position:relative;height:24px;cursor:default}.db .tr::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px dashed var(--line)}
+.db .gap{position:absolute;top:50%;height:4px;margin-top:-2px;background:var(--res);border-radius:2px}
+.db .dot{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:2px solid var(--card)}
+.db .ax{position:relative;height:16px;font-size:11.5px;color:var(--mute)}.db .ax span{position:absolute;transform:translateX(-50%)}
+.wf{display:grid;grid-template-columns:3.2em repeat(6,minmax(0,1fr));gap:0 6px;height:230px}
+.wf .yax{position:relative;font-size:11.5px;color:var(--mute)}.wf .yax span{position:absolute;right:0;transform:translateY(50%)}
+.wf .col{position:relative;cursor:default}.wf .col .bar{position:absolute;left:12%;right:12%;border-radius:3px}
+.wf .col .lv{position:absolute;left:0;right:0;text-align:center;font-size:12px;font-weight:600}
+.wf .grid{position:absolute;left:0;right:0;border-top:1px solid var(--line)}
+.wfx{display:grid;grid-template-columns:3.2em repeat(6,minmax(0,1fr));gap:0 6px;font-size:12px;color:var(--mute);text-align:center;margin-top:6px;line-height:1.2}
+@media(max-width:600px){.db{display:block}.db .dbr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin-bottom:8px}.db .tr,.db .ax{grid-column:1/-1;order:3}.db .dbr .l:empty,.db .dbr .v:empty{display:none}.wfx .lg{display:none}.wfx .sh{display:inline!important}.stk>div{padding:0 4px}.stk>div span{display:none}.stk>div.sm b{display:none}.wf .col .lv{font-size:10.5px}.wfx{font-size:10.5px}}
 .hz h4{font-size:14px;font-weight:600;margin:14px 0 4px;color:var(--mute)}.hz h4:first-child{margin-top:0}
 .hz p{font-size:15.5px;max-width:78ch}
 @media(max-width:760px){.hz{grid-template-columns:minmax(0,1fr)}}
@@ -293,6 +312,7 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 <div><span class="kl">Hallazgo 1</span><span class="k num">58,5%</span><span class="kl">del presupuesto disponible se destinó a inversión directa, frente a 12,9% en funcionamiento y 5,4% en servicio de la deuda</span></div>
 <div>
 <h3>Un presupuesto orientado a la inversión, con bajo peso del funcionamiento y de la deuda</h3>
+<div class="hzc" id="hz-c1" role="img" aria-label="Composición del presupuesto disponible por tipo de gasto"></div>
 <h4>Lo que muestran los datos</h4>
 <p>De los 37,38 billones disponibles en 2025, la inversión directa fue el mayor nivel de gasto, con 21,86 billones (58,5%). Le siguieron las transferencias con 8,67 billones (23,2%), el funcionamiento con 4,83 billones (12,9%) y el servicio de la deuda con 2,01 billones (5,4%). La inversión fue 4,5 veces el funcionamiento y casi 11 veces el servicio de la deuda. Dentro de ella, Educación concentra el 35%, Salud el 21% y Movilidad el 15%, de modo que tres sectores sociales y de infraestructura absorben siete de cada diez pesos de inversión.</p>
 <h4>Qué refleja sobre el manejo del presupuesto</h4>
@@ -309,6 +329,7 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 <div><span class="kl">Hallazgo 2</span><span class="k num">3,49 billones</span><span class="kl">quedaron comprometidos sin girar al cierre. El 96% es inversión y el sector Movilidad aporta 1,40 billones</span></div>
 <div>
 <h3>La alta ejecución por compromisos no se traduce en pagos en la inversión, y el rezago se concentra en obra pública</h3>
+<div class="hzc" id="hz-c2" role="img" aria-label="Porcentaje comprometido y girado por sector de inversión"></div>
 <h4>Lo que muestran los datos</h4>
 <p>La ejecución por compromisos (97,0%) es alta, pero la ejecución de giros (87,7%) muestra que una parte de lo contratado aún no se había recibido ni pagado al cierre. La diferencia, 3,49 billones de rezago presupuestal, proviene casi por completo de la inversión, que giró el 84,2% de lo comprometido. El rezago no depende del tamaño del sector sino del tipo de gasto. Educación, el sector con mayores compromisos de inversión (7,74 billones), giró el 93% porque buena parte de su gasto es recurrente. Movilidad giró apenas el 54% y concentra el 42% del rezago de inversión, con el Instituto de Desarrollo Urbano dejando 1,10 billones sin girar, casi la mitad de lo que comprometió. Seguridad, Convivencia y Justicia giró el 51%, la Unidad de Mantenimiento Vial el 57% y la Universidad Distrital apenas el 19%.</p>
 <h4>Por qué ocurre</h4>
@@ -328,6 +349,7 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 <div><span class="kl">Hallazgo 3</span><span class="k num">−1,05 billones</span><span class="kl">de variación neta entre el presupuesto inicial y el definitivo, una caída de 2,7%</span></div>
 <div>
 <h3>El presupuesto se ajustó a la baja para mantenerlo en línea con los recursos disponibles</h3>
+<div class="hzc" id="hz-c3" role="img" aria-label="Cascada del presupuesto inicial al disponible por tipo de gasto"></div>
 <h4>Lo que muestran los datos</h4>
 <p>El presupuesto pasó de 38,43 billones a 37,38 billones. La reducción se concentró en transferencias (−0,59 billones) y funcionamiento (−0,31 billones), y en especial en la Secretaría Distrital de Hacienda. Algunas entidades, como Educación y la Universidad Distrital, recibieron adiciones. El servicio de la deuda no tuvo modificaciones, aunque solo se comprometió el 90%.</p>
 <h4>Por qué ocurre</h4>
@@ -470,7 +492,7 @@ function placeTip(e){
 document.addEventListener("pointermove",e=>{if(e.pointerType==="mouse")placeTip(e)});
 document.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse")placeTip(e)});
 addEventListener("scroll",()=>{tip.style.opacity=0},{passive:true});
-const peso=v=>"$"+nf(0).format(v);
+const peso=v=>(v<0?"−$":"$")+nf(0).format(Math.abs(v));
 const tipFor=(name,a)=>`<b>${esc(name)}</b>Disponible ${money(a.disponible)}<br><span class="ex">${peso(a.disponible)}</span>Comprometido ${money(a.compromisos)} (${pct(a.pc)})<br><span class="ex">${peso(a.compromisos)}</span>Girado ${money(a.giros)} (${pct(a.cons)} de lo comprometido)<br><span class="ex">${peso(a.giros)}</span>Rezago ${money(a.reservas)}<br><span class="ex">${peso(a.reservas)}</span>`;
 
 function segRows(items,max,valFn,click){
@@ -672,6 +694,41 @@ document.querySelectorAll("[data-s]").forEach(b=>b.addEventListener("click",()=>
   document.querySelectorAll("[data-s]").forEach(o=>o.setAttribute("aria-pressed",o===b));drawSec(b.dataset.s)}));
 drawSec("compromisos");drawDrill();
 
+
+/* Gráficas de los hallazgos */
+{
+const COLR={"Inversión directa":"var(--ink)","Transferencias":"#7d8590","Funcionamiento":"#a99f95","Servicio de la deuda":"#c99a00"};
+const ord=[...byRub].sort((a,b)=>b.disponible-a.disponible);
+const rig=ord.filter(r=>r.key!=="Inversión directa").reduce((x,r)=>x+r.disponible,0);
+$("hz-c1").innerHTML=`<div class="stk">`+ord.map(r=>{const sh=r.disponible/T.disponible;
+  return `<div class="${sh<.1?"sm":""}" style="width:${sh*100}%;background:${COLR[r.key]}" data-tip="${esc(`<b>${esc(r.key)}</b>${pct(sh)} del presupuesto disponible<br>Disponible ${money(r.disponible)}<br><span class="ex">${peso(r.disponible)}</span>Comprometido ${money(r.compromisos)}<br><span class="ex">${peso(r.compromisos)}</span>Girado ${money(r.giros)} (${pct(r.cons)} de lo comprometido)<br><span class="ex">${peso(r.giros)}</span>`)}">${sh>.2?`<b>${pct(sh)}</b><span>${esc(r.key)}</span>`:sh>.09?`<b>${pct(sh)}</b><span>${esc(short(r.key)).replace("Funcionamiento","Funcion.")}</span>`:sh>.04?`<b>${pct(sh,0)}</b>`:""}</div>`}).join("")+`</div>
+<div class="brk"><div class="inv" style="width:${R["Inversión directa"].disponible/T.disponible*100}%">Inversión ${pct(R["Inversión directa"].disponible/T.disponible)}, giró ${pct(R["Inversión directa"].cons,0)} de lo comprometido</div><div style="flex:1">Gasto rígido ${pct(rig/T.disponible)}, giró entre 97% y 100%</div></div>
+<div class="legend" style="margin:10px 0 0">${ord.map(r=>`<span><i style="background:${COLR[r.key]}"></i>${esc(r.key)} ${money(r.disponible)}</span>`).join("")}</div>
+<p class="cap">Composición del presupuesto disponible 2025. Pase el cursor o toque cada segmento para ver los valores exactos.</p>`;
+
+const secs=group(inv,"sector").filter(x=>x.compromisos>1e11).sort((a,b)=>b.reservas-a.reservas).slice(0,9);
+const lo=Math.max(0,Math.floor(Math.min(...secs.map(x=>x.pg))*10)/10-.1),X=v=>(v-lo)/(1-lo)*100;
+$("hz-c2").innerHTML=`<div class="legend" style="margin:0 0 10px"><span><i style="background:var(--ink);border-radius:50%"></i>% comprometido</span><span><i style="background:var(--giro);border-radius:50%"></i>% girado</span><span><i style="background:var(--res)"></i>Rezago</span></div><div class="db">`+
+ secs.map(x=>`<div class="dbr"><div class="l">${esc(x.key)}</div><div class="tr" data-tip="${esc(tipFor(x.key+", inversión directa",x)+`Comprometido sobre disponible ${pct(x.pc)}<br>Girado sobre disponible ${pct(x.pg)}`)}"><div class="gap" style="left:${X(x.pg)}%;width:${X(x.pc)-X(x.pg)}%"></div><div class="dot" style="left:${X(x.pg)}%;background:var(--giro)"></div><div class="dot" style="left:${X(x.pc)}%;background:var(--ink)"></div></div><div class="v num">${money(x.reservas).replace(" billones"," bn").replace(" mil millones"," mm")}</div></div>`).join("")+
+ `<div class="dbr"><div class="l"></div><div class="ax">${[lo,lo+(1-lo)/2,1].map(v=>`<span style="left:${X(v)}%">${pct(v,0)}</span>`).join("")}</div><div class="v"></div></div></div>
+<p class="cap">Sectores de inversión con mayor rezago. Cada fila va del porcentaje girado al comprometido, sobre el presupuesto disponible. A la derecha, el rezago (bn billones, mm miles de millones).</p>`;
+
+const steps=[...byRub].sort((a,b)=>a.mod-b.mod);
+let run=T.inicial;const cols=[{n:"Inicial",a:T.inicial,b:0,v:T.inicial,c:"var(--sin)",tip:`<b>Presupuesto inicial</b>${money(T.inicial)}<br><span class="ex">${peso(T.inicial)}</span>`}];
+for(const r of steps){const top=run,bot=run+r.mod;cols.push({n:r.key,a:top,b:bot,v:r.mod,c:r.mod<0?"var(--res)":r.mod>0?"var(--giro)":"var(--mute)",
+  tip:`<b>${esc(r.key)}</b>Variación neta ${r.mod<0?"−":"+"}${money(Math.abs(r.mod))} (${pct(r.mod/r.inicial)})<br><span class="ex">${peso(r.mod)}</span>Inicial ${money(r.inicial)}<br><span class="ex">${peso(r.inicial)}</span>Disponible ${money(r.disponible)}<br><span class="ex">${peso(r.disponible)}</span>`});run=bot}
+cols.push({n:"Disponible",a:T.disponible,b:0,v:T.disponible,c:"var(--ink)",tip:`<b>Presupuesto disponible</b>${money(T.disponible)}<br><span class="ex">${peso(T.disponible)}</span>Variación total ${pct(T.mod/T.inicial)}<br><span class="ex">${peso(T.mod)}</span>`});
+const ylo=Math.floor(T.disponible/1e12-.6)*1e12,yhi=Math.ceil(T.inicial/1e12+.3)*1e12,Y=v=>(Math.max(v,ylo)-ylo)/(yhi-ylo)*100;
+const ticks=[];for(let t=ylo;t<=yhi;t+=1e12)ticks.push(t);
+const short2=n=>({"Inversión directa":"Inversión","Servicio de la deuda":"Deuda","Transferencias":"Transferencias","Funcionamiento":"Funcionamiento"})[n]||n;
+$("hz-c3").innerHTML=`<div class="wf"><div class="yax">${ticks.map(t=>`<span style="bottom:${Y(t)}%">${nf(0).format(t/1e12)} bn</span>`).join("")}</div>`+
+ cols.map((c,i)=>{const total=i===0||i===cols.length-1;const top=total?c.a:Math.max(c.a,c.b),bot=total?ylo:Math.min(c.a,c.b);
+  const h=Math.max(Y(top)-Y(bot),c.v===0?0.6:0);
+  const lab=total?nf(2).format(c.v/1e12):(c.v===0?"0,00":(c.v<0?"−":"+")+nf(2).format(Math.abs(c.v)/1e12));
+  return `<div class="col" data-tip="${esc(c.tip)}">${ticks.map(t=>`<div class="grid" style="bottom:${Y(t)}%"></div>`).join("")}<div class="bar" style="bottom:${Y(bot)}%;height:${h}%;background:${c.c}"></div><div class="lv" style="bottom:calc(${Y(top)}% + 4px)">${lab}</div></div>`}).join("")+
+ `</div><div class="wfx"><div></div>${cols.map(c=>`<div><span class="lg">${esc(short2(c.n))}</span><span class="sh" style="display:none">${esc(({"Inicial":"Inicial","Transferencias":"Transf.","Funcionamiento":"Func.","Inversión directa":"Inv.","Servicio de la deuda":"Deuda","Disponible":"Disp."})[c.n]||c.n)}</span></div>`).join("")}</div>
+<p class="cap">Del presupuesto inicial al disponible, en billones de pesos. El eje vertical empieza en ${nf(0).format(ylo/1e12)} billones para que se vean las variaciones.</p>`;
+}
 /* 5. Matriz por entidad */
 const ent=group(inv,"entidad").filter(e=>e.disponible>0);
 const svg=$("scatter"),box=$("scatter-box");
