@@ -273,11 +273,13 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 <style>
 .hz{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:clamp(16px,3vw,40px);background:var(--card);border:1px solid var(--line);border-left:6px solid var(--res);border-radius:10px;padding:clamp(18px,2.6vw,30px);margin-top:18px}
 .hz.g{border-left-color:var(--giro)}.hz.y{border-left-color:var(--amarillo)}
-.hz .k{display:block;font-size:clamp(30px,4vw,42px);font-weight:800;line-height:1.05;margin:4px 0 8px}
+.hz .k{display:block;font-size:clamp(30px,4vw,42px);font-weight:800;line-height:1.05;margin:4px 0 8px;white-space:nowrap}.hz .k small{font-size:.5em;font-weight:700}
 .hz .kl{font-size:13.5px;color:var(--mute)}
 .hzc{background:var(--bg);border-radius:8px;padding:16px 16px 12px;margin:10px 0 16px}
 .hzc .cap{font-size:12.5px;color:var(--mute);margin:8px 0 0}
-.stk{display:flex;gap:2px;height:46px}.stk>div{height:100%;display:flex;flex-direction:column;justify-content:center;padding:0 8px;color:#fff;font-size:12.5px;line-height:1.2;overflow:hidden;white-space:nowrap;cursor:default}
+.stk{display:flex;gap:2px;height:46px}.stk{--c-inv:light-dark(#1b1c1f,#e4e6ea);--t-inv:light-dark(#fff,#1b1c1f);--c-tra:#5f6670;--c-fun:#c2b8ad;--c-deu:#e3b400}
+.hzc{--c-inv:light-dark(#1b1c1f,#e4e6ea);--t-inv:light-dark(#fff,#1b1c1f);--c-tra:#5f6670;--c-fun:#c2b8ad;--c-deu:#e3b400}
+.stk>div{height:100%;display:flex;flex-direction:column;justify-content:center;padding:0 8px;font-size:12.5px;line-height:1.2;overflow:hidden;white-space:nowrap;cursor:default}
 .stk>div:first-child{border-radius:5px 0 0 5px}.stk>div:last-child{border-radius:0 5px 5px 0}.stk b{font-size:14px}
 .brk{display:flex;gap:2px;margin-top:6px;font-size:12.5px;color:var(--mute)}.brk>div{border-top:2px solid var(--line);padding-top:4px;text-align:center}
 .brk>div.inv{border-color:var(--ink);color:var(--ink);font-weight:600}
@@ -329,7 +331,7 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 </article>
 
 <article class="hz">
-<div><span class="kl">Hallazgo 2</span><span class="k num">3,49 billones</span><span class="kl">quedaron comprometidos sin girar al cierre. El 96% es inversión y el sector Movilidad aporta 1,40 billones</span></div>
+<div><span class="kl">Hallazgo 2</span><span class="k num">3,49 <small>billones</small></span><span class="kl">quedaron comprometidos sin girar al cierre. El 96% es inversión y el sector Movilidad aporta 1,40 billones</span></div>
 <div>
 <h3>La alta ejecución por compromisos no se traduce en pagos en la inversión, y el rezago se concentra en obra pública</h3>
 <div class="hzc" id="hz-c2" role="img" aria-label="Porcentaje comprometido y girado por sector de inversión"></div>
@@ -349,7 +351,7 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 </article>
 
 <article class="hz y">
-<div><span class="kl">Hallazgo 3</span><span class="k num">−1,05 billones</span><span class="kl">de variación neta entre el presupuesto inicial y el definitivo, una caída de 2,7%</span></div>
+<div><span class="kl">Hallazgo 3</span><span class="k num">−1,05 <small>billones</small></span><span class="kl">de variación neta entre el presupuesto inicial y el definitivo, una caída de 2,7%</span></div>
 <div>
 <h3>El presupuesto se ajustó a la baja para mantenerlo en línea con los recursos disponibles</h3>
 <div class="hzc" id="hz-c3" role="img" aria-label="Cascada del presupuesto inicial al disponible por tipo de gasto"></div>
@@ -700,11 +702,12 @@ drawSec("compromisos");drawDrill();
 
 /* Gráficas de los hallazgos */
 {
-const COLR={"Inversión directa":"var(--ink)","Transferencias":"#7d8590","Funcionamiento":"#a99f95","Servicio de la deuda":"#c99a00"};
+const COLR={"Inversión directa":"var(--c-inv)","Transferencias":"var(--c-tra)","Funcionamiento":"var(--c-fun)","Servicio de la deuda":"var(--c-deu)"};
+const TXT={"Inversión directa":"var(--t-inv)","Transferencias":"#fff","Funcionamiento":"#1b1c1f","Servicio de la deuda":"#1b1c1f"};
 const ord=[...byRub].sort((a,b)=>b.disponible-a.disponible);
 const rig=ord.filter(r=>r.key!=="Inversión directa").reduce((x,r)=>x+r.disponible,0);
 $("hz-c1").innerHTML=`<div class="stk">`+ord.map(r=>{const sh=r.disponible/T.disponible;
-  return `<div class="${sh<.1?"sm":""}" style="width:${sh*100}%;background:${COLR[r.key]}" data-tip="${esc(`<b>${esc(r.key)}</b>${pct(sh)} del presupuesto disponible<br>Disponible ${money(r.disponible)}<br><span class="ex">${peso(r.disponible)}</span>Comprometido ${money(r.compromisos)}<br><span class="ex">${peso(r.compromisos)}</span>Girado ${money(r.giros)} (${pct(r.cons)} de lo comprometido)<br><span class="ex">${peso(r.giros)}</span>`)}">${sh>.2?`<b>${pct(sh)}</b><span>${esc(r.key)}</span>`:sh>.09?`<b>${pct(sh)}</b><span>${esc(short(r.key)).replace("Funcionamiento","Funcion.")}</span>`:sh>.04?`<b>${pct(sh,0)}</b>`:""}</div>`}).join("")+`</div>
+  return `<div class="${sh<.1?"sm":""}" style="width:${sh*100}%;background:${COLR[r.key]};color:${TXT[r.key]}" data-tip="${esc(`<b>${esc(r.key)}</b>${pct(sh)} del presupuesto disponible<br>Disponible ${money(r.disponible)}<br><span class="ex">${peso(r.disponible)}</span>Comprometido ${money(r.compromisos)}<br><span class="ex">${peso(r.compromisos)}</span>Girado ${money(r.giros)} (${pct(r.cons)} de lo comprometido)<br><span class="ex">${peso(r.giros)}</span>`)}">${sh>.2?`<b>${pct(sh)}</b><span>${esc(r.key)}</span>`:sh>.09?`<b>${pct(sh)}</b><span>${esc(short(r.key)).replace("Funcionamiento","Funcion.")}</span>`:sh>.04?`<b>${pct(sh,0)}</b>`:""}</div>`}).join("")+`</div>
 <div class="brk"><div class="inv" style="width:${R["Inversión directa"].disponible/T.disponible*100}%">Inversión ${pct(R["Inversión directa"].disponible/T.disponible)}, giró ${pct(R["Inversión directa"].cons,0)} de lo comprometido</div><div style="flex:1">Gasto rígido ${pct(rig/T.disponible)}, giró entre 97% y 100%</div></div>
 <div class="legend" style="margin:10px 0 0">${ord.map(r=>`<span><i style="background:${COLR[r.key]}"></i>${esc(r.key)} ${money(r.disponible)}</span>`).join("")}</div>
 <p class="cap">Composición del presupuesto disponible 2025. Pase el cursor o toque cada segmento para ver los valores exactos.</p>`;
