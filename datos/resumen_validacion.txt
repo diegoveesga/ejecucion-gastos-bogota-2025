@@ -1,0 +1,14 @@
+Resumen de validación
+
+- Se corrigió 'Administración Centrral' en 46 registros.
+- 10 registros con todos los valores en cero se conservan en la base pero no afectan los indicadores.
+- Los totales de disponible, compromisos y giros cuadran con el archivo original.
+- Ningún registro tiene giros mayores que compromisos ni compromisos mayores que el disponible.
+- Vigencias presentes [2025], precios ['Corrientes'].
+
+Totales en billones de pesos corrientes
+  Presupuesto inicial 38,43
+  Presupuesto disponible 37,38
+  Compromisos 36,26
+  Giros 32,77
+  Rezago presupuestal (compromisos menos giros) 3,49

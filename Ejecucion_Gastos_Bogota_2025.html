@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ejecución de gastos Bogotá 2025</title>
+<meta name="claude:search" content="Herramienta interactiva por pestañas sobre la ejecución del Presupuesto Anual de Bogotá al cierre de 2025. Va de lo general a lo particular, desde la composición total con un gráfico jerárquico dinámico, pasando por tipos de gasto, rezago presupuestal e inversión por sector, hasta la calidad del gasto por entidad. Paleta inspirada en los colores de la bandera de Bogotá, con barras segmentadas, tablas filtrables y matriz de burbujas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;800&display=swap">
+<style>
+/* VOICE  informe técnico de finanzas públicas, sobrio, el hallazgo como titular
+   IDEA   un embudo de análisis, cada pestaña baja un nivel, del Distrito a la entidad
+   PICTURE jerarquía dinámica del presupuesto, barras segmentadas, matriz de burbujas
+   COLOUR banda roja y franja amarilla de la bandera de Bogotá, azul para lo girado, rojo para reservas
+   TYPE / LAYOUT Work Sans 800 y 400, pestañas numeradas como pasos, contenido hasta 1240px */
+:root{color-scheme:light dark;
+--bg:light-dark(#f5f4f1,#121418);--card:light-dark(#ffffff,#1c1f25);--ink:light-dark(#1b1c1f,#eeeef0);
+--mute:light-dark(#5c5f66,#a9adb5);--line:light-dark(#e1dfda,#30343c);
+--rojo:#b80d26;--amarillo:#f6c500;
+--giro:light-dark(#1f62a3,#5b9bd5);--res:light-dark(#c8102e,#f0525f);--sin:light-dark(#c9c3ba,#575c66)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.1;text-wrap:balance;margin:0 0 .45em}
+h1{font-size:clamp(28px,4vw,44px)}h2{font-size:clamp(23px,2.8vw,32px)}h3{font-size:18px}
+p{max-width:70ch;margin:0 0 1em}.mute{color:var(--mute)}.small{font-size:13.5px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--rojo);color:#fff;border-bottom:8px solid var(--amarillo)}
+.top .wrap{padding-top:26px;padding-bottom:24px;display:flex;flex-wrap:wrap;gap:14px 40px;align-items:flex-end;justify-content:space-between}
+.top h1{margin:0;color:#fff;max-width:20ch}
+.top p{margin:6px 0 0;color:#ffe9ec;font-size:14.5px}
+.top .src{font-size:13.5px;color:#ffe9ec;text-align:right;max-width:34ch}
+.top .src b{color:#fff;display:block;font-size:16px}.top .src2{display:block;margin-top:6px;opacity:.8;font-size:12.5px}
+@media(max-width:700px){.top .src{text-align:left}}
+</style>
+<header class="top"><div class="wrap">
+<div>
+<p style="margin:0 0 6px">Ejercicio técnico de análisis presupuestal</p>
+<h1>Ejecución del Presupuesto Anual de Bogotá, cierre 2025</h1>
+</div>
+<div class="src"><b>Diego Vesga</b>Aspirante al rol en la Subdirección de Gestión de la Información Presupuestal<span class="src2">Datos del Consolidado Histórico de Ejecuciones de la Secretaría Distrital de Hacienda, pesos corrientes</span></div>
+</div></header>
+
+<style>
+.tabs{position:sticky;top:0;z-index:6;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgb(0 0 0/.04)}
+.tabs .scroll{display:flex;gap:0;align-items:center;justify-content:safe center;max-width:1240px;margin:0 auto;padding:0 max(2vw,10px)}
+.tab{flex:none;font:inherit;font-size:14px;font-weight:500;background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);padding:14px 9px 11px;cursor:pointer;min-height:48px;display:flex;align-items:center;gap:8px}
+.tab .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--card);border:1.5px solid var(--line);color:var(--mute);font-size:12px;font-weight:600}
+.tab.done{color:var(--ink)}.tab.done .n{background:color-mix(in srgb,var(--rojo) 14%,var(--card));border-color:var(--rojo);color:var(--rojo)}
+.sep{flex:none;width:12px;height:1.5px;background:var(--line)}.sep.done{background:var(--rojo)}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--rojo);font-weight:600}
+.tab[aria-selected=true] .n{background:var(--rojo);border-color:var(--rojo);color:#fff}
+.tab:focus-visible{outline:2px solid var(--giro);outline-offset:-2px}
+.panel{padding-bottom:40px}.panel[hidden]{display:none}
+.lead{font-size:17px}
+.next{display:flex;justify-content:flex-end;margin-top:28px;border-top:1px solid var(--line);padding-top:18px}
+.next button{font:inherit;font-weight:600;font-size:15px;background:var(--rojo);color:#fff;border:0;border-radius:8px;padding:12px 18px;cursor:pointer;min-height:44px}
+.next button:focus-visible{outline:2px solid var(--giro);outline-offset:2px}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:clamp(16px,2.4vw,26px);margin-top:18px}
+.panel>h2:first-child{margin-top:30px}
+.next{gap:10px}.next .prev{background:none;color:var(--ink);border:1px solid var(--line);margin-right:auto}
+</style>
+<nav class="tabs" aria-label="Niveles de análisis"><div class="scroll" role="tablist" id="tablist">
+<button class="tab" role="tab" data-t="general"><span class="n">1</span>Panorama general</button><span class="sep" aria-hidden="true"></span>
+<button class="tab" role="tab" data-t="tipos"><span class="n">2</span>Tipos de gasto</button><span class="sep" aria-hidden="true"></span>
+<button class="tab" role="tab" data-t="reservas"><span class="n">3</span>Rezago presupuestal</button><span class="sep" aria-hidden="true"></span>
+<button class="tab" role="tab" data-t="sectores"><span class="n">4</span>Inversión por sector</button><span class="sep" aria-hidden="true"></span>
+<button class="tab" role="tab" data-t="entidades"><span class="n">5</span>Entidades</button><span class="sep" aria-hidden="true"></span>
+<button class="tab" role="tab" data-t="hallazgos"><span class="n">6</span>Hallazgos</button><span class="sep" aria-hidden="true"></span>
+<button class="tab" role="tab" data-t="glosario"><span class="n">7</span>Glosario y normativa</button>
+</div></nav>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--ink);border-radius:8px;padding:14px 16px}
+.kpi b{display:block;font-size:clamp(21px,2.4vw,28px);font-weight:800;line-height:1.15}
+.kpi span{font-size:13.5px;color:var(--mute)}
+.kpi.g{border-top-color:var(--giro)}.kpi.r{border-top-color:var(--res)}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:0 0 12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.sb>.row{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr) minmax(0,9.5em);gap:4px 14px;align-items:center;margin-bottom:8px}
+.sb .lab{font-weight:500;font-size:15px;line-height:1.25}.sb .lab small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.trk{display:flex;gap:2px;height:28px}.trk>div{height:100%;transition:width .5s}
+.trk>div:first-child{border-radius:4px 0 0 4px}.trk>div:nth-last-child(2){border-radius:0 4px 4px 0}
+.sb .val{text-align:right;font-size:14px}.sb .val small{display:block;color:var(--mute);font-size:13px}
+.sb.tight>.row{grid-template-columns:minmax(0,8.5em) minmax(0,1fr) minmax(0,11.5em)}
+.sb .row.click{cursor:pointer;border-radius:6px}.sb .row.click:hover{background:var(--bg)}
+.sb .row.sel{background:var(--bg);outline:2px solid var(--ink)}
+@media(max-width:600px){.sb>.row{grid-template-columns:minmax(0,1fr) auto;margin-bottom:14px}.sb .trk{grid-column:1/-1;order:3;height:20px}}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px;align-items:center}
+.ctrl button,.ctrl select,.ctrl input{font:inherit;font-size:16px;min-height:44px;padding:8px 14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;cursor:pointer;max-width:100%}
+.ctrl button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.ctrl :focus-visible{outline:2px solid var(--giro);outline-offset:2px}
+.ctrl label{font-size:14px;color:var(--mute)}
+.fig{position:relative;min-height:520px}.fig>svg,.fig>div{position:absolute;inset:0;width:100%;height:100%}
+.tile{position:absolute;border:0;outline:2px solid var(--card);outline-offset:-1px;padding:6px 8px;text-align:left;font:inherit;cursor:pointer;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-start;gap:2px;transition:filter .15s}
+.tile:hover,.tile:focus-visible{filter:brightness(1.08);z-index:2}.tile:focus-visible{outline:3px solid var(--ink)}.tile.leaf{cursor:default}
+.tile .tn{font-weight:600;font-size:13.5px;line-height:1.2}.tile .tv{font-size:12.5px;opacity:.9}
+.crumbs{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:14.5px}
+#crumbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#crumbs button{font:inherit;background:none;border:0;color:var(--giro);text-decoration:underline;cursor:pointer;padding:6px 2px;min-height:36px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;font-size:13.5px;color:var(--mute)}td.r,th.r{text-align:right}
+tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.tbl-wrap{max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.tbl-wrap th{position:sticky;top:0;background:var(--card);cursor:pointer;user-select:none}
+.tbl-wrap th[aria-sort=ascending]::after{content:" ▲"}.tbl-wrap th[aria-sort=descending]::after{content:" ▼"}
+#tab-exp{min-width:1080px}#tab-exp td:first-child{min-width:240px}
+#tip{position:fixed;z-index:20;pointer-events:none;background:var(--ink);color:var(--card);font-size:13.5px;line-height:1.4;padding:8px 10px;border-radius:6px;max-width:290px;opacity:0;transition:opacity .12s}
+#tip b{display:block;margin-bottom:2px}
+</style>
+
+<main class="wrap">
+
+<section class="panel" id="p-general" role="tabpanel" data-lvl="0">
+<h2>Un presupuesto de <span id="h-disp">37,38 billones</span>, con más de la mitad en inversión directa</h2>
+<p class="lead">El Presupuesto Anual reúne los recursos de la administración central, los establecimientos públicos, los entes autónomos universitarios y los organismos de control del Distrito. En 2025 agrupó <span id="h-ent">44</span> entidades con recursos asignados, de <span id="h-sec">17</span> sectores, y su gasto se distribuyó en cuatro tipologías, <span id="h-mix"></span>. No incluye los Fondos de Desarrollo Local ni las empresas distritales, que tienen presupuestos propios.</p>
+<p>Al cierre del año se comprometió el <b id="h-pc">97%</b> del disponible y se giró el <b id="h-pg">88%</b>. Esta herramienta recorre esa ejecución en seis pasos, de lo general a lo particular. Parte de la composición total del presupuesto, sigue con los tipos de gasto y el rezago presupuestal, baja a los sectores de inversión y termina en cada entidad, para cerrar con los hallazgos y la nota metodológica.</p>
+<div class="kpis" id="kpis"></div>
+
+<div class="sec">
+<h3>Composición global y jerarquía del presupuesto</h3>
+<p class="small mute">Cada bloque es proporcional al presupuesto disponible y su color indica la consolidación, es decir, la parte de lo comprometido que se giró. Haga clic en un bloque para bajar de nivel y use la ruta superior para volver.</p>
+<div class="ctrl" role="group" aria-label="Orden de la jerarquía">
+<label>Jerarquía</label>
+<button type="button" data-o="rubro" aria-pressed="true">Tipo de gasto, sector, entidad</button>
+<button type="button" data-o="sector" aria-pressed="false">Sector, tipo de gasto, entidad</button>
+</div>
+<div class="crumbs"><span id="crumbs"></span><span class="mute small" id="tree-lvl"></span></div>
+<div class="fig" id="tree-box"><div id="tree"></div></div>
+<div class="legend" style="margin-top:10px"><span><i style="background:var(--res)"></i>Consolidación baja, 50% o menos</span><span><i style="background:#e9e4dc"></i>Media, cerca de 80%</span><span><i style="background:var(--giro)"></i>Alta, 100%</span></div>
+</div>
+
+<div class="sec">
+<h3>Desglose por las cuatro tipologías de gasto</h3>
+<div class="legend"><span><i style="background:var(--giro)"></i>Girado</span><span><i style="background:var(--res)"></i>Rezago, comprometido sin girar (reservas y cuentas por pagar)</span><span><i style="background:var(--sin)"></i>Sin comprometer</span></div>
+<div class="sb" id="hero-bars"></div>
+<div class="scroll" style="margin-top:16px"><table id="tab-rubros"></table></div>
+</div>
+
+<div class="sec">
+<h3>Base completa por entidad y tipo de gasto</h3>
+<div class="ctrl">
+<select id="f-sec" aria-label="Sector"></select>
+<select id="f-rub" aria-label="Tipo de gasto"></select>
+<select id="f-cg" aria-label="Tipo de centro gestor"></select>
+<input id="f-q" type="search" placeholder="Buscar entidad" aria-label="Buscar entidad">
+<button type="button" id="b-copy">Copiar tabla</button>
+<span id="copy-ok" class="small mute" role="status"></span>
+</div>
+<p id="exp-tot" class="small"></p>
+<div class="tbl-wrap scroll"><table id="tab-exp"></table></div>
+</div>
+<div class="next"><button type="button" data-go="tipos">Siguiente nivel, tipos de gasto →</button></div>
+</section>
+
+<section class="panel" id="p-tipos" role="tabpanel" data-lvl="1" hidden>
+<h2>El Distrito ejecuta a dos velocidades</h2>
+<p class="lead">Transferencias, servicio de la deuda y funcionamiento convierten casi todo lo comprometido en pago dentro del mismo año. La inversión directa pesa <b id="t-invsh">58%</b> del presupuesto, pero gira solo el <b id="t-invcons">84%</b> de lo que compromete.</p>
+<div class="two">
+<div class="sec">
+<h3>Ciclo presupuestal por tipo de gasto</h3>
+<div class="ctrl" role="group" aria-label="Tipo de gasto" id="ciclo-btn"></div>
+<div id="ciclo"></div>
+<p class="small mute" id="ciclo-txt"></p>
+</div>
+<div class="sec">
+<h3>Consolidación por tipo de gasto</h3>
+<div id="cons-bars"></div>
+<p class="small mute">Las transferencias inflan la ejecución global porque se comprometen y giran en el mismo acto. Sin ellas, el giro total sobre el disponible pasa de <b id="t-gall">87,7%</b> a <b id="t-gsin">84,2%</b>.</p>
+</div>
+</div>
+<div class="sec">
+<h3>Modificaciones al presupuesto durante el año</h3>
+<p class="small mute">El disponible cerró <b id="m-tot"></b> frente al inicial. Estas son las mayores reducciones y adiciones netas por entidad y tipo de gasto.</p>
+<div id="mods"></div>
+</div>
+<div class="next"><button type="button" class="prev" data-go="general">← Panorama general</button><button type="button" data-go="reservas">Siguiente nivel, rezago presupuestal →</button></div>
+</section>
+
+<style>
+.waffle{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:320px}
+.waffle i{aspect-ratio:1;border-radius:3px;display:block}
+.big{font-size:clamp(34px,5vw,52px);font-weight:800;line-height:1;color:var(--res);margin:0 0 6px}
+</style>
+<section class="panel" id="p-reservas" role="tabpanel" data-lvl="2" hidden>
+<h2>De cada 100 pesos de rezago presupuestal, <span id="w-inv">96</span> son de inversión</h2>
+<p class="lead">El rezago presupuestal es lo comprometido que no se alcanzó a girar al 31 de diciembre. Se compone de cuentas por pagar, cuando el bien o servicio ya se recibió, y de reservas presupuestales, cuando aún no se ha entregado. Ambos se pagan en 2026 con cargo a los recursos de 2025. Como cada uno nace de un compromiso respaldado por la cadena presupuestal, no requiere nueva apropiación ni compite con el presupuesto de 2026. Lo que sí revela es que una parte de los bienes, obras y servicios contratados en 2025 todavía no se había recibido al cierre del año.</p>
+<div class="two">
+<div class="sec">
+<p class="big num" id="w-tot"></p>
+<p class="small mute" style="margin-bottom:16px">de rezago, el <b id="w-func"></b> de todo el funcionamiento anual del Presupuesto Anual</p>
+<div class="waffle" id="waffle" role="img" aria-label="Composición del rezago por tipo de gasto"></div>
+<div class="legend" id="w-leg" style="margin-top:14px"></div>
+</div>
+<div class="sec">
+<h3>Rezago por sector, todos los tipos de gasto</h3>
+<div class="sb" id="rank-res"></div>
+</div>
+</div>
+<div class="sec">
+<h3>Las diez entidades con mayor rezago</h3>
+<div class="scroll"><table id="tab-topres"></table></div>
+</div>
+<div class="next"><button type="button" class="prev" data-go="tipos">← Tipos de gasto</button><button type="button" data-go="sectores">Siguiente nivel, inversión por sector →</button></div>
+</section>
+
+<section class="panel" id="p-sectores" role="tabpanel" data-lvl="3" hidden>
+<h2>Educación lidera los compromisos, Movilidad concentra el rezago</h2>
+<p class="lead">Este nivel se centra en la inversión directa, donde está el rezago. Educación comprometió casi todo y lo giró en buena parte porque incluye gasto recurrente. Movilidad, con el IDU a la cabeza, dejó cerca de la mitad de lo comprometido sin girar.</p>
+<div class="sec">
+<div class="ctrl" role="group" aria-label="Ordenar sectores">
+<label>Ordenar por</label>
+<button type="button" data-s="compromisos" aria-pressed="true">Compromisos</button>
+<button type="button" data-s="reservas" aria-pressed="false">Rezago</button>
+<button type="button" data-s="cons" aria-pressed="false">Menor consolidación</button>
+</div>
+<div class="legend"><span><i style="background:var(--giro)"></i>Girado</span><span><i style="background:var(--res)"></i>Rezago</span><span><i style="background:var(--sin)"></i>Sin comprometer</span></div>
+<div class="sb" id="sec-bars"></div>
+<p class="small mute">Haga clic en un sector para ver sus entidades. A la derecha, el valor comprometido y el porcentaje que se giró.</p>
+</div>
+<div class="sec" id="drill">
+<h3 id="drill-t">Entidades del sector</h3>
+<div class="sb" id="drill-bars"></div>
+</div>
+<div class="next"><button type="button" class="prev" data-go="reservas">← Rezago presupuestal</button><button type="button" data-go="entidades">Siguiente nivel, entidades →</button></div>
+</section>
+
+<style>
+.quad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px;font-size:14px}
+.quad div{border-top:3px solid var(--line);padding-top:8px}.quad div:nth-child(2){border-top-color:var(--res)}.quad div:first-child{border-top-color:var(--giro)}
+@media(max-width:700px){.quad{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="panel" id="p-entidades" role="tabpanel" data-lvl="4" hidden>
+<h2>Comprometer no es ejecutar</h2>
+<p class="lead">El nivel más particular. Cada burbuja es una entidad con su inversión directa. Casi todas comprometen por encima del 90%, así que la diferencia real está en cuánto lograron girar.</p>
+<div class="sec">
+<div class="legend"><span><i style="background:var(--giro)"></i>Consolidación de 70% o más</span><span><i style="background:var(--res)"></i>Consolidación menor a 70%</span><span class="mute">Tamaño según presupuesto disponible</span></div>
+<div class="fig" id="scatter-box" style="min-height:460px"><svg id="scatter" role="img" aria-label="Matriz de compromisos frente a consolidación por entidad"></svg></div>
+<div class="quad">
+<div><b>Ejecución sólida.</b> Comprometen y pagan dentro de la vigencia, como Educación, el Fondo Financiero de Salud o la Contraloría.</div>
+<div><b>Rezago de pago.</b> Comprometen casi todo pero giran poco. Allí están el IDU, Seguridad, la UMV y la Universidad Distrital.</div>
+<div><b>Baja programación.</b> Dejan saldos sin comprometer, que fenecen por el principio de anualidad.</div>
+</div>
+</div>
+<div class="next"><button type="button" class="prev" data-go="sectores">← Inversión por sector</button><button type="button" data-go="hallazgos">Ver hallazgos →</button></div>
+</section>
+
+<style>
+.hz{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:clamp(16px,3vw,40px);background:var(--card);border:1px solid var(--line);border-left:6px solid var(--res);border-radius:10px;padding:clamp(18px,2.6vw,30px);margin-top:18px}
+.hz.g{border-left-color:var(--giro)}.hz.y{border-left-color:var(--amarillo)}
+.hz .k{display:block;font-size:clamp(30px,4vw,42px);font-weight:800;line-height:1.05;margin:4px 0 8px}
+.hz .kl{font-size:13.5px;color:var(--mute)}
+.hz h4{font-size:14px;font-weight:600;margin:14px 0 4px;color:var(--mute)}.hz h4:first-child{margin-top:0}
+.hz p{font-size:15.5px;max-width:78ch}
+@media(max-width:760px){.hz{grid-template-columns:minmax(0,1fr)}}
+.gl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(20px,4vw,48px)}
+.gl dt{font-weight:700;margin-top:14px}.gl dd{margin:2px 0 0;font-size:15px;color:var(--ink)}
+.gl dd .f{display:inline-block;margin-top:4px;font-size:13.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:20px;background:color-mix(in srgb,var(--amarillo) 35%,var(--card));margin-left:6px;vertical-align:2px}
+@media(max-width:760px){.gl{grid-template-columns:minmax(0,1fr)}}
+.decl{border-left:6px solid var(--amarillo)}.decl p{font-size:15.5px;max-width:80ch}
+.foot{max-width:1240px;margin:0 auto;padding:18px max(4vw,16px) 28px;font-size:13px;color:var(--mute);border-top:1px solid var(--line)}.foot a{color:inherit}
+.norm td:first-child{font-weight:600;white-space:nowrap}
+#p-glosario ul{padding-left:1.1em;margin:0}#p-glosario li{font-size:15px;margin-bottom:4px}
+</style>
+<section class="panel" id="p-hallazgos" role="tabpanel" hidden>
+<h2>Tres hallazgos para la toma de decisiones</h2>
+<p class="lead">Cada hallazgo se presenta con lo que muestran los datos, la explicación presupuestal y normativa, y la recomendación que se deriva de él.</p>
+
+<article class="hz g">
+<div><span class="kl">Hallazgo 1</span><span class="k num">84,2%</span><span class="kl">de lo comprometido en inversión se giró en 2025, frente al 97% a 100% de los demás tipos de gasto</span></div>
+<div>
+<h3>El 97% de compromisos sobrestima la ejecución real, porque la inversión no alcanza a pagarse en el año</h3>
+<h4>Lo que muestran los datos</h4>
+<p>El Distrito comprometió el 97,0% de su presupuesto disponible, una cifra que a primera vista indica una ejecución casi total. Sin embargo, al mirar los giros el panorama cambia. Transferencias, servicio de la deuda y funcionamiento giraron entre el 97% y el 100% de lo que comprometieron, mientras que la inversión directa giró solo el 84,2%. Por esa diferencia, la inversión explica el 96% de los 3,49 billones que al cierre quedaron comprometidos y sin girar.</p>
+<h4>Por qué ocurre</h4>
+<p>Todo gasto recorre la cadena presupuestal. Primero se expide el certificado de disponibilidad presupuestal (CDP), luego el registro presupuestal perfecciona el compromiso, después se reconoce la obligación cuando el bien o servicio se recibe a satisfacción, y por último la tesorería hace el giro. En los gastos rígidos, como la nómina, las transferencias y la deuda, esas etapas ocurren casi al mismo tiempo. En la inversión pueden separarse por meses, y lo que queda entre el compromiso y el giro al 31 de diciembre tiene tres explicaciones posibles dentro de la norma.</p>
+<p><b>a) El bien o servicio se recibió, pero el pago no se alcanzó a tramitar.</b> El contratista entregó, la entidad reconoció la obligación, pero al cierre aún no se había radicado la cuenta de cobro, faltaban soportes o el pago no cabía en el PAC de diciembre. Estas obligaciones, junto con los anticipos pactados en los contratos, se constituyen como cuentas por pagar y se giran a comienzos del año siguiente.</p>
+<p><b>b) El compromiso está vigente, pero el bien o servicio aún no se ha entregado.</b> Es el caso de obras, dotaciones y contratos firmados en el último trimestre o con cronogramas que superan el 31 de diciembre. Al no existir todavía la obligación, estos compromisos se constituyen como reservas presupuestales, que solo pueden usarse para pagar el compromiso que les dio origen.</p>
+<p><b>c) Proyectos plurianuales.</b> Las vigencias futuras son una excepción legal al principio de anualidad que permite contratar proyectos de varios años, pero cada año solo se compromete el tramo que le corresponde y el resto se apropia en los presupuestos siguientes. Por eso no generan rezago por sí mismas. El rezago aparece cuando el tramo del año no se ejecuta a tiempo, o cuando un proyecto de varios años se compromete completo en una sola vigencia en lugar de usar esta figura.</p>
+<p>La base solo trae compromisos y giros, sin las obligaciones, por lo que no es posible separar cuánto de los 3,49 billones corresponde a cuentas por pagar y cuánto a reservas presupuestales. En este análisis se trata el total como rezago presupuestal.</p>
+<h4>Lectura normativa</h4>
+<p>El Estatuto Orgánico del Presupuesto Distrital (artículo 62 del Decreto 714 de 1996) obliga a reducir el presupuesto cuando las reservas superan el 4% del funcionamiento o el 20% de la inversión del año anterior. Aun tomando todo el rezago como si fuera reserva, lo que sobrestima el indicador porque incluye las cuentas por pagar, el resultado es cerca del 2,9% del funcionamiento y el 15,3% de la inversión, de modo que el Distrito estaría dentro de los límites. El cálculo oficial, además, descuenta los recursos de destinación específica que esta base no identifica.</p>
+<h4>Recomendación</h4>
+<p>Hacer seguimiento a cada tramo de la cadena presupuestal y no solo al compromiso. La brecha entre compromiso y obligación debe vigilarse con la supervisión de los contratos y sus cronogramas, porque refleja el avance físico de lo contratado. La brecha entre obligación y giro debe vigilarse con la gestión de pagos, exigiendo la radicación oportuna de cuentas de cobro y ajustando el PAC al ritmo real de entregas. En la planeación, conviene adelantar la contratación en el año y usar vigencias futuras para los proyectos de varios años, de modo que cada vigencia comprometa lo que realmente puede ejecutar. Por último, publicar metas e indicadores de giro por entidad, para que la ejecución reportada refleje bienes y servicios recibidos y pagados.</p>
+</div>
+</article>
+
+<article class="hz">
+<div><span class="kl">Hallazgo 2</span><span class="k num">1,40 billones</span><span class="kl">de rezago en la inversión del sector Movilidad, el 42% del rezago total de inversión</span></div>
+<div>
+<h3>El rezago se concentra en sectores con obra pública y contratación compleja</h3>
+<h4>Lo que muestran los datos</h4>
+<p>El rezago no depende del tamaño del sector sino del tipo de gasto que ejecuta. Educación, el sector con mayores compromisos de inversión (7,74 billones), giró el 93% de lo comprometido porque buena parte de su gasto es recurrente. Movilidad, en cambio, giró apenas el 54%, y solo el Instituto de Desarrollo Urbano dejó 1,10 billones sin girar, casi la mitad de lo que comprometió. Seguridad, Convivencia y Justicia giró el 51%, la Unidad de Mantenimiento Vial el 57% y la Universidad Distrital apenas el 19% de su inversión.</p>
+<h4>Por qué ocurre</h4>
+<p>Son entidades cuyos proyectos tienen ciclos de ejecución que superan el año fiscal, como obras viales, infraestructura de seguridad y dotaciones. Cuando un proyecto plurianual se compromete completo en una sola vigencia, la mayor parte de su pago necesariamente se traslada al año siguiente como rezago presupuestal.</p>
+<h4>Recomendación</h4>
+<p>Programar los proyectos plurianuales mediante vigencias futuras (artículo 12 de la Ley 819 de 2003), de forma que cada año se comprometa lo que efectivamente se va a ejecutar, y fortalecer la supervisión contractual en las entidades con menor consolidación para acelerar la entrega y el pago.</p>
+</div>
+</article>
+
+<article class="hz y">
+<div><span class="kl">Hallazgo 3</span><span class="k num">−1,05 billones</span><span class="kl">de variación neta entre el presupuesto inicial y el definitivo, una caída de 2,7%</span></div>
+<div>
+<h3>El presupuesto se ajustó a la baja para mantenerlo en línea con los recursos disponibles</h3>
+<h4>Lo que muestran los datos</h4>
+<p>El presupuesto pasó de 38,43 billones a 37,38 billones. La reducción se concentró en transferencias (−0,59 billones) y funcionamiento (−0,31 billones), y en especial en la Secretaría Distrital de Hacienda. Algunas entidades, como Educación y la Universidad Distrital, recibieron adiciones. El servicio de la deuda no tuvo modificaciones, aunque solo se comprometió el 90%.</p>
+<h4>Por qué ocurre</h4>
+<p>El Decreto Distrital 681 de 2025 redujo el Presupuesto Anual en 1,56 billones con base en el artículo 64 del Estatuto Orgánico del Presupuesto Distrital. Las razones fueron un crédito que no se contrataría por menores desembolsos proyectados, un recaudo tributario inferior al previsto y ahorros por austeridad del gasto. La variación neta de la base es menor porque durante el año también hubo adiciones.</p>
+<h4>Lectura normativa</h4>
+<p>Es el comportamiento que exige la norma. Cuando el recaudo esperado no alcanza para cubrir las apropiaciones, el Gobierno Distrital debe reducirlas o aplazarlas, y así el gasto autorizado se mantiene respaldado por recursos ciertos. Por esa misma razón, el rezago que quedó constituido cuenta con su financiación de 2025 y no presiona el presupuesto de 2026.</p>
+<h4>Recomendación</h4>
+<p>Fortalecer las proyecciones de ingresos y de desembolsos de crédito en la programación presupuestal, en el marco del Marco Fiscal de Mediano Plazo, para reducir la magnitud de los ajustes al cierre de la vigencia.</p>
+</div>
+</article>
+<div class="next"><button type="button" class="prev" data-go="entidades">← Entidades</button><button type="button" data-go="glosario">Glosario y normativa →</button></div>
+</section>
+
+<section class="panel" id="p-glosario" role="tabpanel" hidden>
+<h2>Glosario y normativa de referencia</h2>
+<p class="lead">Términos presupuestales usados en la herramienta, con su forma de cálculo cuando aplica, y las normas que enmarcan el análisis. Al final se incluye la declaración de uso de inteligencia artificial.</p>
+
+<div class="sec">
+<h3>Vocabulario presupuestal</h3>
+<dl class="gl">
+<div>
+<dt>Presupuesto Anual del Distrito</dt><dd>Presupuesto que agrupa la administración central, los establecimientos públicos, los entes autónomos universitarios y los organismos de control. No incluye los Fondos de Desarrollo Local ni las empresas distritales, que tienen presupuestos propios.</dd>
+<dt>Apropiación inicial</dt><dd>Monto aprobado por el Concejo de Bogotá en el acuerdo anual de presupuesto y liquidado por decreto al comienzo de la vigencia.</dd>
+<dt>Presupuesto disponible o definitivo</dt><dd>Apropiación vigente al cierre, después de todas las modificaciones del año.<br><span class="f">Inicial + adiciones − reducciones ± traslados</span></dd>
+<dt>Modificaciones presupuestales</dt><dd>Cambios a la apropiación durante el año. Incluyen adiciones (nuevos recursos), reducciones y aplazamientos (por menor recaudo u otras causas) y traslados entre rubros.</dd>
+<dt>Crédito y contracrédito</dt><dd>Las dos caras de un traslado presupuestal. El contracrédito disminuye un rubro y el crédito aumenta otro por el mismo valor, por lo que en el agregado suman cero.</dd>
+<dt>Variación neta</dt><dd>Diferencia entre el presupuesto disponible y el inicial de cada registro. Como la base no separa créditos y contracréditos, se analiza el efecto neto.<br><span class="f">Disponible − Inicial</span></dd>
+<dt>Certificado de Disponibilidad Presupuestal (CDP)</dt><dd>Documento que garantiza la existencia de apropiación libre y suficiente para asumir un compromiso. Es el primer eslabón de la cadena presupuestal.</dd>
+<dt>Compromiso y Registro Presupuestal (RP)</dt><dd>El compromiso es el acto que afecta la apropiación, como un contrato o una resolución. El registro presupuestal lo perfecciona y asegura que esos recursos no se destinen a otro fin.</dd>
+<dt>Obligación</dt><dd>Monto adeudado por la entidad una vez se reciben los bienes o servicios contratados.</dd>
+<dt>Giro</dt><dd>Pago efectivo realizado por la tesorería a favor del beneficiario, programado en el Programa Anual Mensualizado de Caja.</dd>
+<dt>Programa Anual Mensualizado de Caja (PAC)</dt><dd>Instrumento que define el monto máximo mensual de pagos de cada entidad, de acuerdo con la disponibilidad de recursos en la tesorería.</dd>
+</div>
+<div>
+<dt>Ejecución por compromisos</dt><dd>Proporción del presupuesto que quedó comprometida.<br><span class="f">Compromisos ÷ Disponible</span></dd>
+<dt>Ejecución de giros</dt><dd>Proporción del presupuesto que efectivamente se pagó en la vigencia.<br><span class="f">Giros ÷ Disponible</span></dd>
+<dt>Consolidación<span class="tag">término de esta herramienta</span></dt><dd>Indicador analítico propuesto en este ejercicio, no una categoría de la norma presupuestal. Expresa qué parte de lo comprometido se convirtió en pago dentro del mismo año, es decir, qué tanto del gasto contratado se materializó en bienes y servicios recibidos y pagados. Una consolidación baja indica rezago entre la contratación y la entrega.<br><span class="f">Giros ÷ Compromisos</span></dd>
+<dt>Rezago presupuestal</dt><dd>Total de compromisos que al 31 de diciembre no se alcanzaron a girar. Está compuesto por las reservas presupuestales y las cuentas por pagar. Es la medida que usa esta herramienta, porque la base no permite separar sus dos componentes.<br><span class="f">Compromisos − Giros</span></dd>
+<dt>Reserva presupuestal</dt><dd>Compromisos legalmente contraídos que al cierre no se han cumplido, porque el bien o servicio aún no se ha entregado. Se pagan en la vigencia siguiente con cargo a los recursos del año en que se comprometieron, y solo pueden usarse para el compromiso que les dio origen.<br><span class="f">Compromisos − Obligaciones</span></dd>
+<dt>Cuentas por pagar</dt><dd>Obligaciones que al cierre ya existen, porque el bien o servicio se recibió a satisfacción o porque corresponden a anticipos pactados, pero que aún no se han girado.<br><span class="f">Obligaciones − Giros</span></dd>
+<dt>Pasivos exigibles</dt><dd>Compromisos de reservas que no se pagaron durante la vigencia siguiente y cuya obligación sigue vigente. Para pagarlos se requiere una nueva apropiación.</dd>
+<dt>Saldo sin comprometer</dt><dd>Apropiación que no se comprometió. Por el principio de anualidad, este saldo fenece al cierre y no puede ejecutarse después.<br><span class="f">Disponible − Compromisos</span></dd>
+<dt>Principio de anualidad</dt><dd>El año fiscal va del 1 de enero al 31 de diciembre, y después de esa fecha no pueden asumirse compromisos con cargo a las apropiaciones de ese año.</dd>
+<dt>Vigencias futuras</dt><dd>Autorización para asumir compromisos que afectan presupuestos de años siguientes. Son la herramienta adecuada para proyectos que duran más de un año.</dd>
+<dt>Tipos de gasto</dt><dd>Funcionamiento (operación de la administración), inversión directa (proyectos del Plan de Desarrollo), servicio de la deuda (intereses, comisiones y amortizaciones) y transferencias (recursos que se trasladan a otra entidad o fondo para su ejecución).</dd>
+<dt>Tipo de centro gestor</dt><dd>Naturaleza jurídica de la entidad dentro del Presupuesto Anual, como administración central, establecimiento público, ente autónomo universitario u organismo de control.</dd>
+<dt>Rentas públicas</dt><dd>Recursos con que se financia el presupuesto. Incluyen los ingresos tributarios (como predial, industria y comercio y vehículos), los no tributarios (tasas, multas y contribuciones), las transferencias de la Nación, como el Sistema General de Participaciones (SGP), las regalías y los recursos de capital, como el crédito, los recursos del balance y los rendimientos financieros.</dd>
+<dt>Ingresos corrientes de libre destinación (ICLD)</dt><dd>Ingresos corrientes que no tienen una destinación definida por ley o acuerdo. Son la base para medir los límites de la Ley 617 de 2000. El SGP y las regalías, en cambio, tienen destinación específica.</dd>
+<dt>Pesos corrientes</dt><dd>Valores al precio de cada año, sin ajustar por inflación.</dd>
+</div>
+</dl>
+</div>
+
+<div class="sec">
+<h3>Normativa de referencia</h3>
+<div class="scroll"><table class="norm stack">
+<thead><tr><th>Norma</th><th>Contenido relevante para este análisis</th></tr></thead>
+<tbody>
+<tr><td>Constitución Política, artículos 345 a 353</td><td>Principios del sistema presupuestal. Ningún gasto puede hacerse sin estar previsto en el presupuesto, y las reglas orgánicas se aplican a las entidades territoriales.</td></tr>
+<tr><td>Decreto Ley 1421 de 1993</td><td>Estatuto Orgánico de Bogotá. Define las competencias del Concejo y del Alcalde Mayor en materia presupuestal.</td></tr>
+<tr><td>Decreto Distrital 714 de 1996</td><td>Estatuto Orgánico del Presupuesto Distrital, que compila los Acuerdos 24 de 1995 y 20 de 1996. El artículo 62 fija los límites a las reservas (4% del funcionamiento y 20% de la inversión), el 63 regula las modificaciones y el 64 permite reducir o aplazar apropiaciones ante menor recaudo.</td></tr>
+<tr><td>Decreto Distrital 777 de 2019</td><td>Reglamenta el Estatuto Orgánico del Presupuesto Distrital en fechas, plazos y procedimientos.</td></tr>
+<tr><td>Decreto Distrital 681 de 2025</td><td>Reducción del Presupuesto Anual 2025 por 1,56 billones, por crédito no contratado, menor recaudo y austeridad.</td></tr>
+<tr><td>Decreto 111 de 1996</td><td>Estatuto Orgánico del Presupuesto nacional, aplicable a las entidades territoriales en lo no regulado por sus propias normas orgánicas.</td></tr>
+<tr><td>Ley 819 de 2003</td><td>Responsabilidad y transparencia fiscal. Marco Fiscal de Mediano Plazo, programación para que las apropiaciones se ejecuten en la vigencia (artículo 8) y vigencias futuras ordinarias territoriales (artículo 12).</td></tr>
+<tr><td>Ley 1483 de 2011</td><td>Vigencias futuras excepcionales para entidades territoriales.</td></tr>
+<tr><td>Ley 617 de 2000</td><td>Límites a los gastos de funcionamiento frente a los ingresos corrientes de libre destinación.</td></tr>
+<tr><td>Ley 358 de 1997</td><td>Indicadores de capacidad de pago para el endeudamiento territorial, de solvencia y sostenibilidad.</td></tr>
+<tr><td>Resolución 3832 de 2019 del Ministerio de Hacienda</td><td>Catálogo de Clasificación Presupuestal para Entidades Territoriales (CCPET), que estructura los rubros de ingreso y gasto.</td></tr>
+</tbody></table></div>
+</div>
+
+<div class="sec">
+<h3>Metodología y limitaciones</h3>
+<ul>
+<li>Fuente. Consolidado Histórico de Ejecuciones de la Secretaría Distrital de Hacienda, cierre 2025, pesos corrientes.</li>
+<li>Se verificó que ningún registro tenga compromisos mayores al presupuesto disponible ni giros mayores a los compromisos.</li>
+<li>La base no incluye la ejecución de CDP, registros presupuestales ni obligaciones por rubro de gasto. Sin ese desglose no es posible verificar la consistencia completa de la cadena presupuestal, es decir, que todo compromiso cuente con CDP, que los registros no superen los certificados expedidos y que las obligaciones se ubiquen entre los compromisos y los giros. Tampoco es posible separar el rezago entre reservas presupuestales y cuentas por pagar.</li>
+<li>Los porcentajes se recalculan desde los valores. No se usan las columnas de porcentaje del archivo, una de las cuales venía como texto.</li>
+<li>Se corrigió el error de digitación en el tipo de centro gestor Administración Central.</li>
+<li>Diez registros con todos los valores en cero se excluyen de las gráficas. Entre ellos está el Fondo de Seguridad y Vigilancia, que figura sin recursos asignados.</li>
+<li>La base no separa créditos y contracréditos, por lo que las modificaciones se analizan como variación neta por registro.</li>
+<li>Las transferencias pueden ser recursos que ejecuta otra entidad o fondo, con riesgo de doble contabilización al sumarlas con el gasto de quien las recibe.</li>
+<li>No se compartió información de recaudo. Para evaluar la ejecución de gastos frente a su financiación se requiere la ejecución de ingresos por renta, comparando lo presupuestado con lo recaudado en impuestos como predial e industria y comercio, ingresos no tributarios, transferencias del SGP, regalías y recursos de capital como el crédito y los recursos del balance. Con esa información se podría establecer qué rentas no alcanzaron el recaudo esperado, si la reducción del presupuesto era imperativa por menor recaudo o respondió a otras causas, y cuál es la naturaleza de los recursos que financian cada gasto, de libre destinación o de destinación específica.</li>
+<li>Por la misma razón no es posible calcular el indicador de gastos de funcionamiento sobre ICLD de la Ley 617 de 2000, ni los indicadores de solvencia y sostenibilidad de la deuda de la Ley 358 de 1997.</li>
+<li>Los indicadores de reservas frente a los límites del artículo 62 son aproximados, porque no se descuentan los recursos de destinación específica.</li>
+</ul>
+</div>
+<div class="sec decl" id="declaracion-ia">
+<h3>Declaración de uso de inteligencia artificial</h3>
+<p>En la elaboración de esta herramienta se utilizó inteligencia artificial generativa (Claude, de Anthropic) como apoyo en tres frentes. El primero fue la construcción técnica del sitio, que incluye el código de procesamiento de datos, el diseño visual y las visualizaciones interactivas. El segundo fue la organización de los contenidos en la secuencia de pestañas. El tercero fue el apoyo en la redacción de textos y en la consulta y estudio de la normativa presupuestal en torno a las ideas planteadas.</p>
+<p>Las ideas, el análisis y el criterio para desglosar las cifras fueron aportados por el aspirante. Esto comprende el enfoque de lo general a lo particular, la decisión de analizar la ejecución desde los tipos de gasto, el rezago presupuestal y la consolidación de la inversión por sector y entidad, la selección de los hallazgos, la validación de la consistencia de los datos y la interpretación normativa sobre la financiación de las reservas y la reducción del presupuesto.</p>
+<p>Todas las cifras se calculan directamente a partir de la base de la Secretaría Distrital de Hacienda mediante un procedimiento reproducible, cuyo código acompaña esta entrega. El aspirante revisó los resultados y asume la responsabilidad por su contenido.</p>
+</div>
+<div class="next"><button type="button" class="prev" data-go="hallazgos">← Hallazgos</button></div>
+</section>
+</main>
+<footer class="foot">Herramienta elaborada con apoyo de inteligencia artificial en la construcción del sitio y la organización de contenidos. Las ideas, el análisis y el criterio de desglose de las cifras son del aspirante. <a href="#glosario" id="go-decl">Ver la declaración completa</a></footer>
+<div id="tip" role="tooltip"></div>
+
+<script>
+{
+const DATA = [{"codigo":"0100","entidad":"Concejo de Bogota","sector":"Otras entidades","cg":"Administración Central","rubro":"Funcionamiento","inicial":122042178000,"disponible":125542178000,"compromisos":125278307684,"giros":125275138203},{"codigo":"0102","entidad":"Personería de Bogotá","sector":"Otras entidades","cg":"Administración Central","rubro":"Funcionamiento","inicial":253914202000,"disponible":253914202000,"compromisos":253020551118,"giros":241944759702},{"codigo":"0102","entidad":"Personería de Bogotá","sector":"Otras entidades","cg":"Administración Central","rubro":"Inversión directa","inicial":7568846000,"disponible":7568846000,"compromisos":7567239233,"giros":7422368594},{"codigo":"0104","entidad":"Secretaría General","sector":"Gestión pública","cg":"Administración Central","rubro":"Funcionamiento","inicial":153273896000,"disponible":140233916101,"compromisos":137525035417,"giros":135017524914},{"codigo":"0104","entidad":"Secretaría General","sector":"Gestión pública","cg":"Administración Central","rubro":"Inversión directa","inicial":113197556000,"disponible":119585101300,"compromisos":118314315541,"giros":98584432355},{"codigo":"0105","entidad":"Veeduría Distrital","sector":"Otras entidades","cg":"Administración Central","rubro":"Funcionamiento","inicial":32180104000,"disponible":32180104000,"compromisos":29642106683,"giros":28683391043},{"codigo":"0105","entidad":"Veeduría Distrital","sector":"Otras entidades","cg":"Administración Central","rubro":"Inversión directa","inicial":3243791000,"disponible":3243791000,"compromisos":3196629351,"giros":2736785723},{"codigo":"0110","entidad":"Secretaría Distrital de Gobierno","sector":"Gobierno","cg":"Administración Central","rubro":"Funcionamiento","inicial":192224706000,"disponible":191973806890,"compromisos":186699633795,"giros":184323807104},{"codigo":"0110","entidad":"Secretaría Distrital de Gobierno","sector":"Gobierno","cg":"Administración Central","rubro":"Inversión directa","inicial":80867391000,"disponible":79806489500,"compromisos":76767019807,"giros":69709163219},{"codigo":"0111","entidad":"Secretaría Distrital de Hacienda","sector":"Hacienda","cg":"Administración Central","rubro":"Funcionamiento","inicial":838381365000,"disponible":593933893910,"compromisos":585420816105,"giros":571523117591},{"codigo":"0111","entidad":"Secretaría Distrital de Hacienda","sector":"Hacienda","cg":"Administración Central","rubro":"Servicio de la deuda","inicial":1833195412000,"disponible":1833195412000,"compromisos":1655618486732,"giros":1654520680320},{"codigo":"0111","entidad":"Secretaría Distrital de Hacienda","sector":"Hacienda","cg":"Administración Central","rubro":"Inversión directa","inicial":55625752000,"disponible":50217390531,"compromisos":49149443754,"giros":46139702951},{"codigo":"0111","entidad":"Secretaría Distrital de Hacienda","sector":"Hacienda","cg":"Administración Central","rubro":"Transferencias","inicial":5924196675000,"disponible":5280175154805,"compromisos":5208726130302,"giros":5208726130302},{"codigo":"0112","entidad":"Secretaría de Educación del Distrito","sector":"Educación","cg":"Administración Central","rubro":"Funcionamiento","inicial":166512612000,"disponible":157957612000,"compromisos":157549492732,"giros":154080599813},{"codigo":"0112","entidad":"Secretaría de Educación del Distrito","sector":"Educación","cg":"Administración Central","rubro":"Inversión directa","inicial":6930295145000,"disponible":6979458029883,"compromisos":6974603951800,"giros":6725195084765},{"codigo":"0113","entidad":"Secretaría Distrital de Movilidad","sector":"Movilidad","cg":"Administración Central","rubro":"Funcionamiento","inicial":167965124000,"disponible":160274105062,"compromisos":159406897694,"giros":155377715092},{"codigo":"0113","entidad":"Secretaría Distrital de Movilidad","sector":"Movilidad","cg":"Administración Central","rubro":"Inversión directa","inicial":608759626000,"disponible":564473964670,"compromisos":558927150929,"giros":351624097509},{"codigo":"0113","entidad":"Secretaría Distrital de Movilidad","sector":"Movilidad","cg":"Administración Central","rubro":"Transferencias","inicial":3091064000000,"disponible":3133588134019,"compromisos":3133588134019,"giros":3133588134019},{"codigo":"0114","entidad":"Secretaría Distrital de Salud","sector":"Salud","cg":"Administración Central","rubro":"Funcionamiento","inicial":105438400000,"disponible":105438400000,"compromisos":96629685647,"giros":95150946988},{"codigo":"0117","entidad":"Secretaría Distrital de Desarrollo Económico","sector":"Desarrollo económico, industria y turismo","cg":"Administración Central","rubro":"Funcionamiento","inicial":44992058000,"disponible":44894266813,"compromisos":41640816393,"giros":41274694644},{"codigo":"0117","entidad":"Secretaría Distrital de Desarrollo Económico","sector":"Desarrollo económico, industria y turismo","cg":"Administración Central","rubro":"Inversión directa","inicial":178277524000,"disponible":183125967275,"compromisos":181598376408,"giros":149467607696},{"codigo":"0118","entidad":"Secretaría Distrital del Habitat","sector":"Hábitat","cg":"Administración Central","rubro":"Funcionamiento","inicial":30922402000,"disponible":30844937870,"compromisos":27725328436,"giros":27055270577},{"codigo":"0118","entidad":"Secretaría Distrital del Habitat","sector":"Hábitat","cg":"Administración Central","rubro":"Inversión directa","inicial":551375905000,"disponible":513619379264,"compromisos":498755247133,"giros":436354652002},{"codigo":"0118","entidad":"Secretaría Distrital del Habitat","sector":"Hábitat","cg":"Administración Central","rubro":"Transferencias","inicial":242027022000,"disponible":252004068332,"compromisos":252004068313,"giros":252004068313},{"codigo":"0119","entidad":"Secretaría Distrital de Cultura, Recreación y Deporte","sector":"Cultura, recreación y deporte","cg":"Administración Central","rubro":"Funcionamiento","inicial":38111160000,"disponible":38062765140,"compromisos":35170268818,"giros":34085908957},{"codigo":"0119","entidad":"Secretaría Distrital de Cultura, Recreación y Deporte","sector":"Cultura, recreación y deporte","cg":"Administración Central","rubro":"Inversión directa","inicial":247844692000,"disponible":269174633150,"compromisos":262253842132,"giros":212549375874},{"codigo":"0120","entidad":"Secretaría Distrital de Planeación","sector":"Planeación","cg":"Administración Central","rubro":"Funcionamiento","inicial":131201709000,"disponible":131049944310,"compromisos":130590771119,"giros":126056690974},{"codigo":"0120","entidad":"Secretaría Distrital de Planeación","sector":"Planeación","cg":"Administración Central","rubro":"Inversión directa","inicial":82062242000,"disponible":80537345640,"compromisos":79305439472,"giros":76897739942},{"codigo":"0121","entidad":"Secretaría Distrital de la Mujer","sector":"Mujer","cg":"Administración Central","rubro":"Funcionamiento","inicial":34284374000,"disponible":34236532390,"compromisos":32400433003,"giros":31716355941},{"codigo":"0121","entidad":"Secretaría Distrital de la Mujer","sector":"Mujer","cg":"Administración Central","rubro":"Inversión directa","inicial":107158461000,"disponible":107158461000,"compromisos":106407482003,"giros":90902232927},{"codigo":"0122","entidad":"Secretaría Distrital de Integración Social","sector":"Integración social","cg":"Administración Central","rubro":"Funcionamiento","inicial":61276696000,"disponible":61006975130,"compromisos":60815468275,"giros":59687364718},{"codigo":"0122","entidad":"Secretaría Distrital de Integración Social","sector":"Integración social","cg":"Administración Central","rubro":"Inversión directa","inicial":2294704094000,"disponible":2304049011203,"compromisos":2273573508421,"giros":1908381672771},{"codigo":"0125","entidad":"Departamento Administrativo del Servicio Civil","sector":"Gestión pública","cg":"Administración Central","rubro":"Funcionamiento","inicial":20830879000,"disponible":20802346580,"compromisos":20217987210,"giros":19826153334},{"codigo":"0125","entidad":"Departamento Administrativo del Servicio Civil","sector":"Gestión pública","cg":"Administración Central","rubro":"Inversión directa","inicial":4716565000,"disponible":4919678050,"compromisos":4917571255,"giros":4556449419},{"codigo":"0126","entidad":"Secretaría Distrital de Ambiente","sector":"Ambiente","cg":"Administración Central","rubro":"Funcionamiento","inicial":39580822000,"disponible":39439944570,"compromisos":36695338433,"giros":35665333224},{"codigo":"0126","entidad":"Secretaría Distrital de Ambiente","sector":"Ambiente","cg":"Administración Central","rubro":"Inversión directa","inicial":199518678000,"disponible":178778321783,"compromisos":161927028419,"giros":146250364588},{"codigo":"0127","entidad":"Departamento Adtivo de la Defensoría Espacio Publico","sector":"Gobierno","cg":"Administración Central","rubro":"Funcionamiento","inicial":17851899000,"disponible":17827852000,"compromisos":17487997581,"giros":17151335671},{"codigo":"0127","entidad":"Departamento Adtivo de la Defensoría Espacio Publico","sector":"Gobierno","cg":"Administración Central","rubro":"Inversión directa","inicial":35502671000,"disponible":35285030050,"compromisos":35212895916,"giros":32128813088},{"codigo":"0131","entidad":"Unidad Administrativa Especial Cuerpo Oficial de Bomberos","sector":"Seguridad, convivencia y justicia","cg":"Administración Central","rubro":"Funcionamiento","inicial":126727014000,"disponible":126562337270,"compromisos":126064532141,"giros":117437143200},{"codigo":"0131","entidad":"Unidad Administrativa Especial Cuerpo Oficial de Bomberos","sector":"Seguridad, convivencia y justicia","cg":"Administración Central","rubro":"Inversión directa","inicial":68127427000,"disponible":68127427000,"compromisos":68083210626,"giros":45513136501},{"codigo":"0136","entidad":"Secretaria Juridica Distrital","sector":"Gestión jurídica","cg":"Administración Central","rubro":"Funcionamiento","inicial":33557193000,"disponible":34036398367,"compromisos":33651187783,"giros":33289828201},{"codigo":"0136","entidad":"Secretaria Juridica Distrital","sector":"Gestión jurídica","cg":"Administración Central","rubro":"Inversión directa","inicial":10506982000,"disponible":10192551010,"compromisos":10081430416,"giros":9941224976},{"codigo":"0137","entidad":"Secretaría Distrital de Seguridad, Convivencia y Justicia","sector":"Seguridad, convivencia y justicia","cg":"Administración Central","rubro":"Funcionamiento","inicial":131657322000,"disponible":131383578500,"compromisos":128541873639,"giros":121105053383},{"codigo":"0137","entidad":"Secretaría Distrital de Seguridad, Convivencia y Justicia","sector":"Seguridad, convivencia y justicia","cg":"Administración Central","rubro":"Inversión directa","inicial":719149683000,"disponible":643391641772,"compromisos":626613198705,"giros":305437864537},{"codigo":"0200","entidad":"Instituto para la Economía Social","sector":"Desarrollo económico, industria y turismo","cg":"Establecimientos Públicos","rubro":"Funcionamiento","inicial":22546246000,"disponible":22481000000,"compromisos":21873318855,"giros":21006439092},{"codigo":"0200","entidad":"Instituto para la Economía Social","sector":"Desarrollo económico, industria y turismo","cg":"Establecimientos Públicos","rubro":"Inversión directa","inicial":67302643000,"disponible":69698786821,"compromisos":68202080611,"giros":53544577164},{"codigo":"0201","entidad":"Fondo Financiero de Salud","sector":"Salud","cg":"Establecimientos Públicos","rubro":"Funcionamiento","inicial":31244029000,"disponible":22948393342,"compromisos":20995546489,"giros":17603082631},{"codigo":"0201","entidad":"Fondo Financiero de Salud","sector":"Salud","cg":"Establecimientos Públicos","rubro":"Inversión directa","inicial":4552632071000,"disponible":4500012593780,"compromisos":4313241762319,"giros":4146568467434},{"codigo":"0201","entidad":"Fondo Financiero de Salud","sector":"Salud","cg":"Establecimientos Públicos","rubro":"Transferencias","inicial":4338235000,"disponible":4520235000,"compromisos":4351704945,"giros":4351704945},{"codigo":"0203","entidad":"Instituto Distrital de Gestión de Riesgos y Cambio Climatico","sector":"Ambiente","cg":"Establecimientos Públicos","rubro":"Funcionamiento","inicial":29279665000,"disponible":29255125150,"compromisos":28806301977,"giros":28265026917},{"codigo":"0203","entidad":"Instituto Distrital de Gestión de Riesgos y Cambio Climatico","sector":"Ambiente","cg":"Establecimientos Públicos","rubro":"Inversión directa","inicial":32918518000,"disponible":32395092100,"compromisos":29874847934,"giros":22215285166},{"codigo":"0204","entidad":"Instituto de Desarrollo Urbano","sector":"Movilidad","cg":"Establecimientos Públicos","rubro":"Funcionamiento","inicial":124077407000,"disponible":123897788590,"compromisos":113866502258,"giros":108662416295},{"codigo":"0204","entidad":"Instituto de Desarrollo Urbano","sector":"Movilidad","cg":"Establecimientos Públicos","rubro":"Inversión directa","inicial":2641214597000,"disponible":2573223941509,"compromisos":2266644501652,"giros":1162647269425},{"codigo":"0204","entidad":"Instituto de Desarrollo Urbano","sector":"Movilidad","cg":"Establecimientos Públicos","rubro":"Transferencias","inicial":335023000,"disponible":335023000,"compromisos":335022977,"giros":335022977},{"codigo":"0206","entidad":"Fondo de Prestaciones Económicas, Cesantías y Pensiones","sector":"Hacienda","cg":"Establecimientos Públicos","rubro":"Funcionamiento","inicial":715072128000,"disponible":629973369836,"compromisos":619366843497,"giros":618802362255},{"codigo":"0206","entidad":"Fondo de Prestaciones Económicas, Cesantías y Pensiones","sector":"Hacienda","cg":"Establecimientos Públicos","rubro":"Servicio de la deuda","inicial":179939404000,"disponible":179939404000,"compromisos":156175038000,"giros":156175038000},{"codigo":"0206","entidad":"Fondo de Prestaciones Económicas, Cesantías y Pensiones","sector":"Hacienda","cg":"Establecimientos Públicos","rubro":"Inversión directa","inicial":5867593000,"disponible":5666088350,"compromisos":5626104789,"giros":5626104789},{"codigo":"0208","entidad":"Caja de la Vivienda Popular","sector":"Hábitat","cg":"Establecimientos Públicos","rubro":"Funcionamiento","inicial":16208311000,"disponible":16166547540,"compromisos":15948817150,"giros":15379647846},{"codigo":"0208","entidad":"Caja de la Vivienda Popular","sector":"Hábitat","cg":"Establecimientos Públicos","rubro":"Inversión directa","inicial":100061651000,"disponible":95770216895,"compromisos":94503216932,"giros":77943779146},{"codigo":"0211","entidad":"Instituto Distrital de Recreación y Deporte","sector":"Cultura, recreación y deporte","cg":"Establecimientos Públicos","rubro":"Funcionamiento","inicial":52614305000,"disponible":52524305000,"compromisos":49552070054,"giros":46925242680},{"codigo":"0211","entidad":"Instituto Distrital de Recreación y Deporte","sector":"Cultura, recreación y deporte","cg":"Establecimientos Públicos","rubro":"Inversión directa","inicial":556552598000,"disponible":546188931216,"compromisos":500360270889,"giros":346787188046},{"codigo":"0213","entidad":"Instituto Distrital de Patrimonio Cultural","sector":"Cultura, recreación y deporte","cg":"Establecimientos Públicos","rubro":"Funcionamiento","inicial":17162763000,"disponible":17623774363,"compromisos":17290697386,"giros":16764601949},{"codigo":"0213","entidad":"Instituto Distrital de Patrimonio Cultural","sector":"Cultura, recreación y deporte","cg":"Establecimientos Públicos","rubro":"Inversión directa","inicial":30378487000,"disponible":28423976876,"compromisos":27606196094,"giros":22556662922},{"codigo":"0214","entidad":"Instituto Distrital para la Protección de la Niñez y la Juventud","sector":"Integración social","cg":"Establecimientos Públicos","rubro":"Funcionamiento","inicial":31964803000,"disponible":31964803000,"compromisos":30696808858,"giros":29691078122},{"codigo":"0214","entidad":"Instituto Distrital para la Protección de la Niñez y la Juventud","sector":"Integración social","cg":"Establecimientos Públicos","rubro":"Inversión directa","inicial":90031754000,"disponible":88181754000,"compromisos":87128465283,"giros":67291904422},{"codigo":"0215","entidad":"Fundación Gilberto Alzate Avendaño","sector":"Cultura, recreación y deporte","cg":"Establecimientos Públicos","rubro":"Funcionamiento","inicial":8472141000,"disponible":8452054730,"compromisos":8276761582,"giros":7947838521},{"codigo":"0215","entidad":"Fundación Gilberto Alzate Avendaño","sector":"Cultura, recreación y deporte","cg":"Establecimientos Públicos","rubro":"Inversión directa","inicial":40397037000,"disponible":50809751097,"compromisos":47575572608,"giros":41657508585},{"codigo":"0216","entidad":"Orquesta Filarmónica de Bogotá","sector":"Cultura, recreación y deporte","cg":"Establecimientos Públicos","rubro":"Funcionamiento","inicial":40312340000,"disponible":42299825971,"compromisos":42203064216,"giros":41731009955},{"codigo":"0216","entidad":"Orquesta Filarmónica de Bogotá","sector":"Cultura, recreación y deporte","cg":"Establecimientos Públicos","rubro":"Inversión directa","inicial":41907247000,"disponible":42704895475,"compromisos":41909600412,"giros":36918341238},{"codigo":"0218","entidad":"Jardin Botánico","sector":"Ambiente","cg":"Establecimientos Públicos","rubro":"Funcionamiento","inicial":12622884000,"disponible":12584001000,"compromisos":11883680801,"giros":11416384130},{"codigo":"0218","entidad":"Jardin Botánico","sector":"Ambiente","cg":"Establecimientos Públicos","rubro":"Inversión directa","inicial":61124165000,"disponible":61284037598,"compromisos":60943069214,"giros":54589819812},{"codigo":"0219","entidad":"Instituto para la Investigacion Educativa y el Desarrollo Pedagógico","sector":"Educación","cg":"Establecimientos Públicos","rubro":"Funcionamiento","inicial":9743385000,"disponible":9743385000,"compromisos":9472474667,"giros":9343984297},{"codigo":"0219","entidad":"Instituto para la Investigacion Educativa y el Desarrollo Pedagógico","sector":"Educación","cg":"Establecimientos Públicos","rubro":"Inversión directa","inicial":6997427000,"disponible":6851419000,"compromisos":6339642469,"giros":6111807446},{"codigo":"0220","entidad":"Instituto Distrital de Participación y Acción Comunal","sector":"Gobierno","cg":"Establecimientos Públicos","rubro":"Funcionamiento","inicial":22599412000,"disponible":22599412000,"compromisos":20783345997,"giros":17932367677},{"codigo":"0220","entidad":"Instituto Distrital de Participación y Acción Comunal","sector":"Gobierno","cg":"Establecimientos Públicos","rubro":"Inversión directa","inicial":25977663000,"disponible":27600657850,"compromisos":26168348639,"giros":18174780379},{"codigo":"0221","entidad":"Instituto Distrital de Turismo","sector":"Desarrollo económico, industria y turismo","cg":"Establecimientos Públicos","rubro":"Funcionamiento","inicial":18241795000,"disponible":18215722800,"compromisos":17052280338,"giros":16528094646},{"codigo":"0221","entidad":"Instituto Distrital de Turismo","sector":"Desarrollo económico, industria y turismo","cg":"Establecimientos Públicos","rubro":"Inversión directa","inicial":14973826000,"disponible":14839389417,"compromisos":14662125602,"giros":12014823100},{"codigo":"0222","entidad":"Instituto Distrital de las Artes","sector":"Cultura, recreación y deporte","cg":"Establecimientos Públicos","rubro":"Funcionamiento","inicial":19480583000,"disponible":19407481610,"compromisos":18484809374,"giros":18305134408},{"codigo":"0222","entidad":"Instituto Distrital de las Artes","sector":"Cultura, recreación y deporte","cg":"Establecimientos Públicos","rubro":"Inversión directa","inicial":200148665000,"disponible":225481416989,"compromisos":223221481051,"giros":193673560897},{"codigo":"0226","entidad":"Unidad Administrativa Especial de Catastro","sector":"Hacienda","cg":"Establecimientos Públicos","rubro":"Funcionamiento","inicial":83871298000,"disponible":83738977200,"compromisos":83524617920,"giros":82462805264},{"codigo":"0226","entidad":"Unidad Administrativa Especial de Catastro","sector":"Hacienda","cg":"Establecimientos Públicos","rubro":"Inversión directa","inicial":42858523000,"disponible":36346918500,"compromisos":34868613098,"giros":32674871187},{"codigo":"0227","entidad":"Unidad Adtiva Especial de Rehabilitación y Manto. Vial","sector":"Movilidad","cg":"Establecimientos Públicos","rubro":"Funcionamiento","inicial":50560931000,"disponible":50455985520,"compromisos":47456332428,"giros":45875959107},{"codigo":"0227","entidad":"Unidad Adtiva Especial de Rehabilitación y Manto. Vial","sector":"Movilidad","cg":"Establecimientos Públicos","rubro":"Inversión directa","inicial":191598633000,"disponible":219840942023,"compromisos":199209136925,"giros":112453969989},{"codigo":"0228","entidad":"Unidad Administrativa Especial de Servicios Públicos","sector":"Hábitat","cg":"Establecimientos Públicos","rubro":"Funcionamiento","inicial":354796211000,"disponible":330670207740,"compromisos":328100413805,"giros":319786524653},{"codigo":"0228","entidad":"Unidad Administrativa Especial de Servicios Públicos","sector":"Hábitat","cg":"Establecimientos Públicos","rubro":"Inversión directa","inicial":192112925000,"disponible":189987983609,"compromisos":163930583864,"giros":95074790220},{"codigo":"0229","entidad":"Instituto Distrital de Protección y Bienestar Animal","sector":"Ambiente","cg":"Establecimientos Públicos","rubro":"Funcionamiento","inicial":8709602000,"disponible":8622505980,"compromisos":8459251389,"giros":8252918805},{"codigo":"0229","entidad":"Instituto Distrital de Protección y Bienestar Animal","sector":"Ambiente","cg":"Establecimientos Públicos","rubro":"Inversión directa","inicial":40248159000,"disponible":39648241000,"compromisos":39505818146,"giros":32308707051},{"codigo":"0230","entidad":"Universidad Distrital","sector":"Educación","cg":"Ente Autónomo Universitario","rubro":"Funcionamiento","inicial":479086495000,"disponible":556891001096,"compromisos":514675078320,"giros":475010675465},{"codigo":"0230","entidad":"Universidad Distrital","sector":"Educación","cg":"Ente Autónomo Universitario","rubro":"Inversión directa","inicial":37757084000,"disponible":91824713872,"compromisos":87863706110,"giros":17042331454},{"codigo":"0230","entidad":"Universidad Distrital","sector":"Educación","cg":"Ente Autónomo Universitario","rubro":"Transferencias","inicial":230000000,"disponible":750000000,"compromisos":683207220,"giros":353950000},{"codigo":"0235","entidad":"Contraloría Distrital","sector":"Organismo de control","cg":"Organismo de Control","rubro":"Funcionamiento","inicial":235885613000,"disponible":235885613000,"compromisos":235598727389,"giros":234563186483},{"codigo":"0235","entidad":"Contraloría Distrital","sector":"Organismo de control","cg":"Organismo de Control","rubro":"Inversión directa","inicial":36952930000,"disponible":36952930000,"compromisos":36944317291,"giros":36334266566},{"codigo":"0501","entidad":"Agencia de Educación Superior, Ciencia y Tecnología - ATENEA","sector":"Educación","cg":"Establecimientos Públicos","rubro":"Funcionamiento","inicial":13516243000,"disponible":13502727250,"compromisos":12496794423,"giros":12244769815},{"codigo":"0501","entidad":"Agencia de Educación Superior, Ciencia y Tecnología - ATENEA","sector":"Educación","cg":"Establecimientos Públicos","rubro":"Inversión directa","inicial":707905432000,"disponible":676272199396,"compromisos":672701263294,"giros":481825149898}];
+const RUBROS = ["Inversión directa","Transferencias","Funcionamiento","Servicio de la deuda"];
+const nf = d => new Intl.NumberFormat("es-CO",{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = v => Math.abs(v)>=1e12 ? nf(2).format(v/1e12)+" billones" : nf(Math.abs(v)<1e10?1:0).format(v/1e9)+" mil millones";
+const pct = (x,d=1) => isFinite(x) ? nf(d).format(x*100)+"%" : "–";
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.body).getPropertyValue(n).trim();
+
+function agg(rows){
+  const a={inicial:0,disponible:0,compromisos:0,giros:0};
+  for(const r of rows) for(const k in a) a[k]+=r[k];
+  a.reservas=a.compromisos-a.giros; a.sin=a.disponible-a.compromisos; a.mod=a.disponible-a.inicial;
+  a.pc=a.compromisos/a.disponible; a.pg=a.giros/a.disponible; a.cons=a.giros/a.compromisos;
+  return a;
+}
+function group(rows,key){
+  const m=new Map();
+  for(const r of rows){ if(!m.has(r[key])) m.set(r[key],[]); m.get(r[key]).push(r); }
+  return [...m].map(([k,v])=>({key:k,rows:v,...agg(v)}));
+}
+const T=agg(DATA);
+const inv=DATA.filter(r=>r.rubro==="Inversión directa");
+const byRub=group(DATA,"rubro").sort((a,b)=>RUBROS.indexOf(a.key)-RUBROS.indexOf(b.key));
+const R=Object.fromEntries(byRub.map(r=>[r.key,r]));
+const short=n=>n.replace(/Secretaría Distrital de /i,"Sec. ").replace(/Secretaría de /i,"Sec. ").replace(/Unidad Administrativa Especial de /i,"UAE ").replace(/Instituto Distrital de las /i,"Inst. de las ").replace(/Instituto Distrital de /i,"Inst. ").replace(/Instituto de /i,"Inst. ").replace(/^Agencia.*ATENEA$/,"ATENEA").replace(/^Unidad Adtiva.*Vial$/,"UMV");
+
+/* Tooltip */
+const tip=$("tip");
+document.addEventListener("pointermove",e=>{
+  const t=e.target.closest("[data-tip]");
+  if(!t){tip.style.opacity=0;return}
+  tip.innerHTML=t.dataset.tip;tip.style.opacity=1;
+  const w=tip.offsetWidth,h=tip.offsetHeight;
+  tip.style.left=Math.min(e.clientX+14,innerWidth-w-8)+"px";
+  tip.style.top=(e.clientY+h+20>innerHeight?e.clientY-h-12:e.clientY+16)+"px";
+});
+const tipFor=(name,a)=>`<b>${esc(name)}</b>Disponible ${money(a.disponible)}<br>Comprometido ${money(a.compromisos)} (${pct(a.pc)})<br>Girado ${money(a.giros)}<br>Rezago ${money(a.reservas)}<br>Consolidación ${pct(a.cons)}`;
+
+function segRows(items,max,valFn,click){
+  return items.map((it,i)=>{
+    const w=v=>Math.max(0,v/max*100);
+    return `<div class="row${click?" click":""}" ${click?`data-i="${i}" tabindex="0" role="button"`:""}><div class="lab">${esc(it.label)}${it.sub?`<small>${esc(it.sub)}</small>`:""}</div>
+    <div class="trk" data-tip="${esc(tipFor(it.label,it))}">
+      <div style="width:${w(it.giros)}%;background:var(--giro)"></div>
+      <div style="width:${w(it.reservas)}%;background:var(--res)"></div>
+      <div style="width:${w(it.sin)}%;background:var(--sin)"></div>
+      <div style="flex:1;background:transparent"></div>
+    </div>
+    <div class="val num">${valFn(it)}</div></div>`;
+  }).join("");
+}
+
+/* Pestañas */
+const tabs=[...document.querySelectorAll(".tab")];
+const draws={};
+function show(name){
+  if(!tabs.some(t=>t.dataset.t===name)) name="general";
+  const k=tabs.findIndex(t=>t.dataset.t===name);
+  tabs.forEach((t,i)=>{const on=i===k;t.setAttribute("aria-selected",on);t.classList.toggle("done",i<k);t.tabIndex=on?0:-1;$("p-"+t.dataset.t).hidden=!on;
+    const sp=t.previousElementSibling;if(sp&&sp.classList.contains("sep"))sp.classList.toggle("done",i<=k);
+    if(on)t.scrollIntoView({block:"nearest",inline:"center"})});
+  if(draws[name]) requestAnimationFrame(draws[name]);
+}
+tabs.forEach(t=>t.addEventListener("click",()=>{location.hash=t.dataset.t}));
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{location.hash=b.dataset.go;scrollTo({top:0})}));
+addEventListener("hashchange",()=>show(location.hash.slice(1)));
+$("tablist").addEventListener("keydown",e=>{
+  const i=tabs.indexOf(document.activeElement);if(i<0)return;
+  const j=e.key==="ArrowRight"?i+1:e.key==="ArrowLeft"?i-1:-1;
+  if(j>=0&&j<tabs.length){tabs[j].focus();tabs[j].click()}
+});
+
+/* 1. Panorama general */
+$("h-pc").textContent=pct(T.pc,0);$("h-pg").textContent=pct(T.pg,0);$("h-disp").textContent=money(T.disponible);
+$("h-ent").textContent=new Set(DATA.map(r=>r.entidad)).size;$("h-sec").textContent=new Set(DATA.map(r=>r.sector)).size;
+{const L=byRub.map(r=>`${r.key.toLowerCase()} (${pct(r.disponible/T.disponible,0)})`);$("h-mix").textContent=L.slice(0,-1).join(", ")+" y "+L.at(-1);}
+const kp=[["",money(T.disponible),"Presupuesto disponible, "+pct(T.mod/T.inicial)+" frente al inicial"],
+  ["",pct(T.pc),"Comprometido, "+money(T.compromisos)],
+  ["g",pct(T.pg),"Girado sobre el disponible, "+money(T.giros)],
+  ["r",money(T.reservas),"Rezago presupuestal, "+pct(T.reservas/T.compromisos)+" de los compromisos quedó sin girar"]];
+$("kpis").innerHTML=kp.map(([c,b,s])=>`<div class="kpi ${c}"><b class="num">${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
+const maxR=Math.max(...byRub.map(r=>r.disponible));
+$("hero-bars").innerHTML=segRows(byRub.map(r=>({...r,label:r.key,sub:pct(r.disponible/T.disponible,0)+" del total"})),maxR,r=>`${esc(money(r.disponible))}<small>${pct(r.cons)} girado</small>`);
+$("tab-rubros").innerHTML=`<thead><tr><th>Tipo de gasto</th><th class="r">Inicial</th><th class="r">Disponible</th><th class="r">Participación</th><th class="r">Comprometido</th><th class="r">Girado</th><th class="r">Consolidación</th><th class="r">Rezago</th></tr></thead><tbody>`+
+  [...byRub.map(r=>({...r,name:r.key,cls:""})),{...T,name:"Total",cls:"tot"}].map(r=>`<tr class="${r.cls}"><td>${esc(r.name)}</td><td class="r num">${money(r.inicial)}</td><td class="r num">${money(r.disponible)}</td><td class="r num">${pct(r.disponible/T.disponible)}</td><td class="r num">${pct(r.pc)}</td><td class="r num">${pct(r.pg)}</td><td class="r num">${pct(r.cons)}</td><td class="r num">${money(r.reservas)}</td></tr>`).join("")+"</tbody>";
+
+/* Gráfico jerárquico, mosaico con navegación por niveles */
+let order="rubro",path=[];
+function resolve(v){const e=document.createElement("span");e.style.color=v;document.body.appendChild(e);const c=getComputedStyle(e).color.match(/[\d.]+/g).slice(0,3).map(Number);e.remove();return c}
+function buildTree(){
+  const lv=order==="rubro"?["rubro","sector","entidad"]:["sector","rubro","entidad"];
+  const rec=(rows,d)=>group(rows,lv[d]).sort((x,y)=>y.disponible-x.disponible).map(g=>({name:g.key,a:g,children:d<2?rec(g.rows,d+1):null}));
+  return {name:"Presupuesto Anual 2025",a:T,children:rec(DATA,0)};
+}
+let root=buildTree();
+function squarify(items,x,y,w,h){
+  const out=[],tot=items.reduce((s,i)=>s+i.v,0);if(!tot)return out;
+  const sc=w*h/tot;let rest=items.map(i=>({...i,area:i.v*sc}));
+  while(rest.length){
+    const short=Math.min(w,h);let row=[],best=Infinity;
+    for(const it of rest){const r=[...row,it],sum=r.reduce((s,i)=>s+i.area,0),mx=Math.max(...r.map(i=>i.area)),mn=Math.min(...r.map(i=>i.area));
+      const worst=Math.max(short*short*mx/(sum*sum),sum*sum/(short*short*mn));if(worst<=best){best=worst;row=r}else break}
+    const sum=row.reduce((s,i)=>s+i.area,0),thick=sum/short;let off=0;
+    for(const it of row){const len=it.area/thick;
+      if(w>=h) out.push({...it,x,y:y+off,w:thick,h:len}); else out.push({...it,x:x+off,y,w:len,h:thick});off+=len}
+    if(w>=h){x+=thick;w-=thick}else{y+=thick;h-=thick}
+    rest=rest.slice(row.length);
+  }
+  return out;
+}
+function drawTree(){
+  const el=$("tree"),W=el.clientWidth,H=el.clientHeight;if(!W)return;
+  let node=root;for(const n of path)node=node.children.find(c=>c.name===n)||node;
+  const lo=resolve("var(--res)"),mid=[233,228,220],hi=resolve("var(--giro)");
+  const col=c=>{const t=Math.max(0,Math.min(1,(c-.5)/.5)),[A,B,u]=t<.6?[lo,mid,t/.6]:[mid,hi,(t-.6)/.4];return A.map((v,i)=>Math.round(v+(B[i]-v)*u))};
+  const tiles=squarify(node.children.filter(c=>c.a.disponible>0).map(c=>({c,v:c.a.disponible})),0,0,W,H);
+  const crumbs=[{n:"Presupuesto Anual 2025",i:0},...path.map((n,i)=>({n,i:i+1}))];
+  $("crumbs").innerHTML=crumbs.map((c,k)=>k<crumbs.length-1?`<button type="button" data-up="${c.i}">${esc(c.n)}</button><span aria-hidden="true">›</span>`:`<b>${esc(c.n)}</b>`).join("");
+  el.innerHTML=tiles.map(t=>{const a=t.c.a,rgb=col(isFinite(a.cons)?a.cons:1),lum=(.299*rgb[0]+.587*rgb[1]+.114*rgb[2])/255,fg=lum>.6?"#1b1c1f":"#fff";
+    const big=t.w>110&&t.h>54,mini=t.w>72&&t.h>24,drill=!!t.c.children;
+    return `<button type="button" class="tile${drill?"":" leaf"}" ${drill?`data-dn="${esc(t.c.name)}"`:""} style="left:${t.x}px;top:${t.y}px;width:${t.w}px;height:${t.h}px;background:rgb(${rgb});color:${fg}" data-tip="${esc(tipFor(t.c.name,a)+`<br>${pct(a.disponible/node.a.disponible)} del nivel${drill?"<br>Clic para ver el detalle":""}`)}">${mini?`<span class="tn">${esc(short(t.c.name))}</span>`:""}${big?`<span class="tv">${money(a.disponible)} · ${pct(a.disponible/node.a.disponible,0)}</span>`:""}</button>`}).join("");
+  $("tree-lvl").textContent=["Nivel 1 de 3, ","Nivel 2 de 3, ","Nivel 3 de 3, "][path.length]+(order==="rubro"?["tipos de gasto","sectores","entidades"]:["sectores","tipos de gasto","entidades"])[path.length];
+}
+$("tree").addEventListener("click",e=>{const t=e.target.closest("[data-dn]");if(t){path.push(t.dataset.dn);drawTree()}});
+$("crumbs").addEventListener("click",e=>{const b=e.target.closest("[data-up]");if(b){path=path.slice(0,+b.dataset.up);drawTree()}});
+document.querySelectorAll("[data-o]").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("[data-o]").forEach(o=>o.setAttribute("aria-pressed",o===b));order=b.dataset.o;root=buildTree();path=[];drawTree()}));
+const roT=new ResizeObserver(()=>drawTree());roT.observe($("tree-box"));
+draws.general=drawTree;
+
+/* Explorador */
+const uniq=k=>[...new Set(DATA.map(r=>r[k]))].sort((a,b)=>a.localeCompare(b,"es"));
+const fill=(id,k,all)=>$(id).innerHTML=`<option value="">${all}</option>`+uniq(k).map(v=>`<option>${esc(v)}</option>`).join("");
+fill("f-sec","sector","Todos los sectores");fill("f-rub","rubro","Todos los tipos de gasto");fill("f-cg","cg","Todos los centros gestores");
+const COLS=[["entidad","Entidad",0],["sector","Sector",0],["rubro","Tipo de gasto",0],["disponible","Disponible",1],["compromisos","Comprometido",1],["pc","% comprometido",2],["giros","Girado",1],["cons","% consolidación",2],["reservas","Rezago",1]];
+let sortK="disponible",sortD=-1,cur=[];
+function rowsF(){
+  const s=$("f-sec").value,rb=$("f-rub").value,cg=$("f-cg").value,q=$("f-q").value.trim().toLowerCase();
+  return DATA.filter(r=>(!s||r.sector===s)&&(!rb||r.rubro===rb)&&(!cg||r.cg===cg)&&(!q||r.entidad.toLowerCase().includes(q)))
+    .map(r=>({...r,reservas:r.compromisos-r.giros,pc:r.compromisos/r.disponible,cons:r.compromisos?r.giros/r.compromisos:NaN}));
+}
+function drawExp(){
+  cur=rowsF().sort((a,b)=>{const x=a[sortK],y=b[sortK];return (typeof x==="string"?x.localeCompare(y,"es"):(isFinite(x)?x:-1)-(isFinite(y)?y:-1))*sortD});
+  const a=agg(cur);
+  $("exp-tot").textContent=cur.length?`${cur.length} registros. Disponible ${money(a.disponible)}, comprometido ${pct(a.pc)}, consolidación ${pct(a.cons)}, rezago ${money(a.reservas)}.`:"No hay registros con estos filtros.";
+  $("tab-exp").innerHTML=`<thead><tr>${COLS.map(([k,l,t])=>`<th class="${t?"r":""}" data-k="${k}" tabindex="0" ${k===sortK?`aria-sort="${sortD>0?"ascending":"descending"}"`:""}>${l}</th>`).join("")}</tr></thead><tbody>`+
+    cur.map(r=>`<tr>${COLS.map(([k,,t])=>`<td class="${t?"r num":""}">${t===1?money(r[k]):t===2?pct(r[k]):esc(r[k])}</td>`).join("")}</tr>`).join("")+"</tbody>";
+}
+$("tab-exp").addEventListener("click",e=>{const th=e.target.closest("th");if(!th)return;const k=th.dataset.k;sortD=k===sortK?-sortD:(["entidad","sector","rubro"].includes(k)?1:-1);sortK=k;drawExp()});
+$("tab-exp").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("th"))e.target.click()});
+["f-sec","f-rub","f-cg","f-q"].forEach(id=>$(id).addEventListener("input",drawExp));
+$("b-copy").addEventListener("click",async()=>{
+  const lines=[COLS.map(c=>c[1]).join("\t"),...cur.map(r=>COLS.map(([k,,t])=>t===2?(isFinite(r[k])?(r[k]*100).toFixed(2):""):r[k]).join("\t"))];
+  try{await navigator.clipboard.writeText(lines.join("\n"));$("copy-ok").textContent="Tabla copiada, lista para pegar en Excel."}
+  catch(err){$("copy-ok").textContent="El navegador no permitió copiar."}
+});
+drawExp();
+
+/* 2. Tipos de gasto */
+$("t-invsh").textContent=pct(R["Inversión directa"].disponible/T.disponible,0);
+$("t-invcons").textContent=pct(R["Inversión directa"].cons,0);
+$("t-gall").textContent=pct(T.pg);$("t-gsin").textContent=pct(agg(DATA.filter(r=>r.rubro!=="Transferencias")).pg);
+let ciclo="Inversión directa";
+function drawCiclo(){
+  const a=R[ciclo],mx=Math.max(a.inicial,a.disponible);
+  const st=[["Inicial",a.inicial,"var(--sin)"],["Disponible",a.disponible,"var(--ink)"],["Comprometido",a.compromisos,"var(--giro)"],["Girado",a.giros,"var(--giro)"]];
+  $("ciclo").innerHTML=`<div class="sb tight">`+st.map(([l,v,c],i)=>`<div class="row"><div class="lab">${l}</div><div class="trk"><div style="width:${v/mx*100}%;background:${c};border-radius:4px;opacity:${i===3?1:i===2?.6:1}"></div><div style="flex:1"></div></div><div class="val num">${money(v)}<small>${i?pct(v/a.disponible)+" del disponible":"&nbsp;"}</small></div></div>`).join("")+`</div>`;
+  $("ciclo-txt").textContent=`${ciclo} pasó de ${money(a.inicial)} a ${money(a.disponible)} disponibles. De lo comprometido quedaron ${money(a.reservas)} sin girar.`;
+  document.querySelectorAll("#ciclo-btn button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.r===ciclo));
+}
+$("ciclo-btn").innerHTML=RUBROS.map(r=>`<button type="button" data-r="${esc(r)}">${esc(r)}</button>`).join("");
+$("ciclo-btn").addEventListener("click",e=>{const b=e.target.closest("button");if(b){ciclo=b.dataset.r;drawCiclo()}});
+drawCiclo();
+$("cons-bars").innerHTML=`<div class="sb tight">`+byRub.map(r=>`<div class="row"><div class="lab">${esc(r.key)}</div><div class="trk" data-tip="${esc(tipFor(r.key,r))}"><div style="width:${r.cons*100}%;background:${r.cons<.9?"var(--res)":"var(--giro)"};border-radius:4px"></div><div style="flex:1"></div></div><div class="val num">${pct(r.cons)}<small>${money(r.reservas)} de rezago</small></div></div>`).join("")+`</div>`;
+$("m-tot").textContent=(T.mod<0?"−":"+")+money(Math.abs(T.mod))+" ("+pct(T.mod/T.inicial)+")";
+const mods=group(DATA.map(r=>({...r,k:r.entidad+" · "+r.rubro})),"k").filter(m=>m.mod!==0).sort((a,b)=>a.mod-b.mod);
+const mSel=[...mods.slice(0,6),...mods.slice(-6)];
+const mMax=Math.max(...mSel.map(m=>Math.abs(m.mod)));
+$("mods").innerHTML=`<div class="sb">`+mSel.map(m=>`<div class="row"><div class="lab" style="font-size:14px">${esc(short(m.key))}</div><div class="trk" data-tip="${esc(`<b>${esc(m.key)}</b>Inicial ${money(m.inicial)}<br>Disponible ${money(m.disponible)}<br>Variación ${pct(m.mod/m.inicial)}`)}"><div style="width:${Math.abs(m.mod)/mMax*100}%;background:${m.mod<0?"var(--res)":"var(--giro)"};border-radius:4px"></div><div style="flex:1"></div></div><div class="val num">${m.mod<0?"−":"+"}${money(Math.abs(m.mod))}</div></div>`).join("")+`</div>`;
+
+/* 3. Reservas */
+const shades={"Inversión directa":"var(--res)","Funcionamiento":"var(--sin)","Servicio de la deuda":"var(--ink)","Transferencias":"var(--giro)"};
+const parts=byRub.map(r=>({k:r.key,v:r.reservas/T.reservas})).sort((a,b)=>b.v-a.v).filter(p=>p.v>=.001);
+const cells=[];let acc=0;
+for(const p of parts){const n=Math.round((acc+p.v)*100)-Math.round(acc*100);acc+=p.v;for(let i=0;i<n;i++)cells.push(p.k)}
+$("waffle").innerHTML=cells.slice(0,100).map(k=>`<i style="background:${shades[k]}" data-tip="${esc("<b>"+esc(k)+"</b>"+pct(R[k].reservas/T.reservas)+" del rezago")}"></i>`).join("");
+$("w-leg").innerHTML=parts.map(p=>`<span><i style="background:${shades[p.k]}"></i>${esc(p.k)} ${pct(p.v)}</span>`).join("")+`<span class="mute">Transferencias y deuda, menos de 0,1%</span>`;
+$("w-inv").textContent=Math.round(R["Inversión directa"].reservas/T.reservas*100);
+$("w-tot").textContent=money(T.reservas);
+$("w-func").textContent=pct(T.reservas/R["Funcionamiento"].disponible,0);
+const secAll=group(DATA,"sector").sort((a,b)=>b.reservas-a.reservas).slice(0,10);
+$("rank-res").innerHTML=secAll.map(s=>`<div class="row"><div class="lab" style="font-size:14px">${esc(s.key)}</div><div class="trk" data-tip="${esc(tipFor(s.key,s))}"><div style="width:${s.reservas/secAll[0].reservas*100}%;background:var(--res);border-radius:4px"></div><div style="flex:1"></div></div><div class="val num">${money(s.reservas)}<small>${pct(s.reservas/T.reservas)} del total</small></div></div>`).join("");
+const topE=group(DATA,"entidad").sort((a,b)=>b.reservas-a.reservas).slice(0,10);
+$("tab-topres").innerHTML=`<thead><tr><th>Entidad</th><th>Sector</th><th class="r">Comprometido</th><th class="r">Rezago</th><th class="r">Rezago sobre compromisos</th><th class="r">Participación en el total</th></tr></thead><tbody>`+
+  topE.map(e=>`<tr><td>${esc(e.key)}</td><td>${esc(e.rows[0].sector)}</td><td class="r num">${money(e.compromisos)}</td><td class="r num">${money(e.reservas)}</td><td class="r num">${pct(e.reservas/e.compromisos)}</td><td class="r num">${pct(e.reservas/T.reservas)}</td></tr>`).join("")+"</tbody>";
+
+/* 4. Inversión por sector */
+const secInv=group(inv,"sector");
+const maxS=Math.max(...secInv.map(s=>s.disponible));
+let secSorted=[],selSec="Movilidad";
+function drawSec(mode){
+  secSorted=[...secInv].sort((a,b)=>mode==="cons"?a.cons-b.cons:b[mode]-a[mode]);
+  $("sec-bars").innerHTML=segRows(secSorted.map(x=>({...x,label:x.key})),maxS,x=>`${esc(money(x.compromisos))}<small>${pct(x.cons)} girado</small>`,true);
+  markSel();
+}
+function markSel(){document.querySelectorAll("#sec-bars .row").forEach((r,i)=>r.classList.toggle("sel",secSorted[i].key===selSec))}
+function drawDrill(){
+  const s=secInv.find(x=>x.key===selSec),ents=group(s.rows,"entidad").sort((a,b)=>b.disponible-a.disponible);
+  $("drill-t").textContent=`Entidades de ${selSec}, inversión directa`;
+  $("drill-bars").innerHTML=segRows(ents.map(e=>({...e,label:e.key,sub:pct(e.reservas/s.reservas,0)+" del rezago del sector"})),Math.max(...ents.map(e=>e.disponible)),e=>`${esc(money(e.compromisos))}<small>${pct(e.cons)} girado</small>`);
+}
+$("sec-bars").addEventListener("click",e=>{const r=e.target.closest(".row");if(!r)return;selSec=secSorted[+r.dataset.i].key;markSel();drawDrill()});
+$("sec-bars").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches(".row"))e.target.click()});
+document.querySelectorAll("[data-s]").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("[data-s]").forEach(o=>o.setAttribute("aria-pressed",o===b));drawSec(b.dataset.s)}));
+drawSec("compromisos");drawDrill();
+
+/* 5. Matriz por entidad */
+const ent=group(inv,"entidad").filter(e=>e.disponible>0);
+const svg=$("scatter"),box=$("scatter-box");
+function drawScatter(){
+  const W=box.clientWidth,H=box.clientHeight;if(!W)return;
+  const narrow=W<520,m={l:narrow?40:56,r:narrow?16:34,t:narrow?26:42,b:44};
+  const x0=.85,x1=1.005,y1=1.02;
+  const X=v=>m.l+(v-x0)/(x1-x0)*(W-m.l-m.r),Y=v=>H-m.b-v/y1*(H-m.t-m.b);
+  const rmax=narrow?22:38,dmax=Math.max(...ent.map(e=>e.disponible)),rad=d=>Math.max(3.5,Math.sqrt(d/dmax)*rmax);
+  let g="";
+  for(const v of [0,.25,.5,.75,1]) g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v*100}%</text>`;
+  for(const v of (narrow?[.85,.95,1]:[.85,.9,.95,1])) g+=`<text x="${X(v)}" y="${H-m.b+18}" text-anchor="middle" font-size="12" fill="var(--mute)">${v*100}%</text>`;
+  g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(.7)}" y2="${Y(.7)}" stroke="var(--res)" stroke-dasharray="4 4" opacity=".7"/><text x="${m.l+6}" y="${Y(.7)-6}" font-size="12" fill="var(--res)">70% de consolidación</text>`;
+  g+=`<text x="${(m.l+W-m.r)/2}" y="${H-6}" text-anchor="middle" font-size="12.5" fill="var(--mute)">Comprometido sobre disponible →</text>`;
+  g+=`<text transform="translate(12 ${(m.t+H-m.b)/2}) rotate(-90)" text-anchor="middle" font-size="12.5" fill="var(--mute)">Girado sobre comprometido →</text>`;
+  for(const e of [...ent].sort((a,b)=>b.disponible-a.disponible)) g+=`<circle cx="${X(Math.max(e.pc,x0))}" cy="${Y(e.cons)}" r="${rad(e.disponible)}" fill="${e.cons<.7?"var(--res)":"var(--giro)"}" fill-opacity=".55" stroke="var(--card)" stroke-width="2" data-tip="${esc(tipFor(e.key,e))}"/>`;
+  const lab=[...ent].sort((a,b)=>b.reservas-a.reservas).slice(0,narrow?3:5).concat(narrow?[]:ent.filter(e=>e.cons<.3));
+  for(const e of lab){const cx=X(Math.max(e.pc,x0)),cy=Y(e.cons),r=rad(e.disponible),left=cx>W*.6;
+    g+=`<text x="${left?cx-r-5:cx+r+5}" y="${cy+4}" text-anchor="${left?"end":"start"}" font-size="12.5" font-weight="600" fill="var(--ink)" paint-order="stroke" stroke="var(--card)" stroke-width="4" style="pointer-events:none">${esc(short(e.key))}</text>`}
+  svg.innerHTML=g;
+}
+const ro=new ResizeObserver(drawScatter);ro.observe(box);
+draws.entidades=drawScatter;
+
+$("go-decl").addEventListener("click",e=>{e.preventDefault();location.hash="glosario";setTimeout(()=>$("declaracion-ia").scrollIntoView(),60)});
+show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
