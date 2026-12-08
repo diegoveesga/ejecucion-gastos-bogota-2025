@@ -116,7 +116,7 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 .tbl-wrap{max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:8px}
 .tbl-wrap th{position:sticky;top:0;background:var(--card);cursor:pointer;user-select:none}
 .tbl-wrap th[aria-sort=ascending]::after{content:" ▲"}.tbl-wrap th[aria-sort=descending]::after{content:" ▼"}
-#tab-exp{min-width:1080px}#tab-exp td:first-child{min-width:240px}
+#tab-exp{min-width:1080px}#tab-topres{min-width:920px}#tab-topres td:first-child{min-width:240px}#tab-exp td:first-child{min-width:240px}
 #tip{position:fixed;z-index:20;pointer-events:none;background:var(--ink);color:var(--card);font-size:13.5px;line-height:1.4;padding:8px 10px;border-radius:6px;max-width:320px;opacity:0;transition:opacity .12s}
 #tip .ex{display:block;font-variant-numeric:tabular-nums;opacity:.75;font-size:12.5px;margin-bottom:3px}
 #tip b{display:block;margin-bottom:2px}
@@ -211,8 +211,17 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 </div>
 </div>
 <div class="sec">
-<h3>Las diez entidades con mayor rezago</h3>
-<div class="scroll"><table id="tab-topres"></table></div>
+<h3>Rezago por entidad</h3>
+<div class="ctrl">
+<select id="r-sec" aria-label="Sector"></select>
+<select id="r-rub" aria-label="Tipo de gasto"></select>
+<input id="r-q" type="search" placeholder="Buscar entidad" aria-label="Buscar entidad">
+<button type="button" id="r-copy">Copiar tabla</button>
+<span id="r-ok" class="small mute" role="status"></span>
+</div>
+<p id="r-tot" class="small"></p>
+<div class="tbl-wrap scroll"><table id="tab-topres"></table></div>
+<p class="small mute" style="margin-top:8px">Ordenada de mayor a menor rezago. Haga clic en el encabezado de una columna para cambiar el orden.</p>
 </div>
 <div class="next"><button type="button" class="prev" data-go="tipos">← Tipos de gasto</button><button type="button" data-go="sectores">Siguiente nivel, inversión por sector →</button></div>
 </section>
@@ -570,7 +579,7 @@ function rowsF(){
 function drawExp(){
   cur=rowsF().sort((a,b)=>{const x=a[sortK],y=b[sortK];return (typeof x==="string"?x.localeCompare(y,"es"):(isFinite(x)?x:-1)-(isFinite(y)?y:-1))*sortD});
   const a=agg(cur);
-  $("exp-tot").textContent=cur.length?`${cur.length} registros. Disponible ${money(a.disponible)}, comprometido ${pct(a.pc)}, consolidación ${pct(a.cons)}, rezago ${money(a.reservas)}.`:"No hay registros con estos filtros.";
+  $("exp-tot").textContent=cur.length?`${cur.length} ${cur.length===1?"registro":"registros"}. Disponible ${money(a.disponible)}, comprometido ${pct(a.pc)}, consolidación ${pct(a.cons)}, rezago ${money(a.reservas)}.`:"No hay registros con estos filtros.";
   $("tab-exp").innerHTML=`<thead><tr>${COLS.map(([k,l,t])=>`<th class="${t?"r":""}" data-k="${k}" tabindex="0" ${k===sortK?`aria-sort="${sortD>0?"ascending":"descending"}"`:""}>${l}</th>`).join("")}</tr></thead><tbody>`+
     cur.map(r=>`<tr>${COLS.map(([k,,t])=>`<td class="${t?"r num":""}">${t===1?money(r[k]):t===2?pct(r[k]):esc(r[k])}</td>`).join("")}</tr>`).join("")+"</tbody>";
 }
@@ -618,9 +627,29 @@ $("w-tot").textContent=money(T.reservas);
 $("w-func").textContent=pct(T.reservas/R["Funcionamiento"].disponible,0);
 const secAll=group(DATA,"sector").filter(x=>x.reservas>0).sort((a,b)=>b.reservas-a.reservas);
 $("rank-res").innerHTML=secAll.map(s=>`<div class="row"><div class="lab" style="font-size:14px">${esc(s.key)}</div><div class="trk" data-tip="${esc(tipFor(s.key,s))}"><div style="width:${s.reservas/secAll[0].reservas*100}%;background:var(--res);border-radius:4px"></div><div style="flex:1"></div></div><div class="val num">${money(s.reservas)}<small>${pct(s.reservas/T.reservas)} del total</small></div></div>`).join("");
-const topE=group(DATA,"entidad").sort((a,b)=>b.reservas-a.reservas).slice(0,10);
-$("tab-topres").innerHTML=`<thead><tr><th>Entidad</th><th>Sector</th><th class="r">Comprometido</th><th class="r">Rezago</th><th class="r">Rezago sobre compromisos</th><th class="r">Participación en el total</th></tr></thead><tbody>`+
-  topE.map(e=>`<tr><td>${esc(e.key)}</td><td>${esc(e.rows[0].sector)}</td><td class="r num">${money(e.compromisos)}</td><td class="r num">${money(e.reservas)}</td><td class="r num">${pct(e.reservas/e.compromisos)}</td><td class="r num">${pct(e.reservas/T.reservas)}</td></tr>`).join("")+"</tbody>";
+/* Tabla de rezago por entidad, filtrable */
+fill("r-sec","sector","Todos los sectores");fill("r-rub","rubro","Todos los tipos de gasto");
+const RCOLS=[["key","Entidad",0],["sector","Sector",0],["compromisos","Comprometido",1],["giros","Girado",1],["reservas","Rezago",1],["rc","Rezago sobre compromisos",2],["sh","Participación en el rezago total",2]];
+let rK="reservas",rD=-1,rCur=[];
+function drawRez(){
+  const sc=$("r-sec").value,rb=$("r-rub").value,q=$("r-q").value.trim().toLowerCase();
+  const rows=DATA.filter(r=>(!sc||r.sector===sc)&&(!rb||r.rubro===rb)&&(!q||r.entidad.toLowerCase().includes(q)));
+  rCur=group(rows,"entidad").filter(e=>e.compromisos>0).map(e=>({...e,sector:e.rows[0].sector,rc:e.reservas/e.compromisos,sh:e.reservas/T.reservas}))
+    .sort((x,y)=>{const a=x[rK],b=y[rK];return (typeof a==="string"?a.localeCompare(b,"es"):a-b)*rD});
+  const t=agg(rows);
+  $("r-tot").textContent=rCur.length?`${rCur.length} ${rCur.length===1?"entidad":"entidades"}. Comprometido ${money(t.compromisos)}, girado ${money(t.giros)}, rezago ${money(t.reservas)}, equivalente al ${pct(t.reservas/T.reservas)} del rezago total.`:"No hay entidades con estos filtros.";
+  $("tab-topres").innerHTML=`<thead><tr>${RCOLS.map(([k,l,ty])=>`<th class="${ty?"r":""}" data-k="${k}" tabindex="0" ${k===rK?`aria-sort="${rD>0?"ascending":"descending"}"`:""}>${l}</th>`).join("")}</tr></thead><tbody>`+
+    rCur.map(e=>`<tr>${RCOLS.map(([k,,ty])=>`<td class="${ty?"r num":""}"${ty===1?` title="${peso(e[k])}"`:""}>${ty===1?money(e[k]):ty===2?pct(e[k]):esc(e[k])}</td>`).join("")}</tr>`).join("")+"</tbody>";
+}
+$("tab-topres").addEventListener("click",e=>{const th=e.target.closest("th");if(!th)return;const k=th.dataset.k;rD=k===rK?-rD:(k==="key"||k==="sector"?1:-1);rK=k;drawRez()});
+$("tab-topres").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("th"))e.target.click()});
+["r-sec","r-rub","r-q"].forEach(id=>$(id).addEventListener("input",drawRez));
+$("r-copy").addEventListener("click",async()=>{
+  const lines=[RCOLS.map(c=>c[1]).join("\t"),...rCur.map(e=>RCOLS.map(([k,,ty])=>ty===2?(e[k]*100).toFixed(2):e[k]).join("\t"))];
+  try{await navigator.clipboard.writeText(lines.join("\n"));$("r-ok").textContent="Tabla copiada, lista para pegar en Excel."}
+  catch(err){$("r-ok").textContent="El navegador no permitió copiar."}
+});
+drawRez();
 
 /* 4. Inversión por sector */
 const secInv=group(inv,"sector");
