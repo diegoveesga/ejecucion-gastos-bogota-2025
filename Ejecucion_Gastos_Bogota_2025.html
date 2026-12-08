@@ -117,7 +117,8 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 .tbl-wrap th{position:sticky;top:0;background:var(--card);cursor:pointer;user-select:none}
 .tbl-wrap th[aria-sort=ascending]::after{content:" ▲"}.tbl-wrap th[aria-sort=descending]::after{content:" ▼"}
 #tab-exp{min-width:1080px}#tab-exp td:first-child{min-width:240px}
-#tip{position:fixed;z-index:20;pointer-events:none;background:var(--ink);color:var(--card);font-size:13.5px;line-height:1.4;padding:8px 10px;border-radius:6px;max-width:290px;opacity:0;transition:opacity .12s}
+#tip{position:fixed;z-index:20;pointer-events:none;background:var(--ink);color:var(--card);font-size:13.5px;line-height:1.4;padding:8px 10px;border-radius:6px;max-width:320px;opacity:0;transition:opacity .12s}
+#tip .ex{display:block;font-variant-numeric:tabular-nums;opacity:.75;font-size:12.5px;margin-bottom:3px}
 #tip b{display:block;margin-bottom:2px}
 </style>
 
@@ -298,9 +299,9 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 <article class="hz">
 <div><span class="kl">Hallazgo 2</span><span class="k num">3,49 billones</span><span class="kl">quedaron comprometidos sin girar al cierre. El 96% es inversión y el sector Movilidad aporta 1,40 billones</span></div>
 <div>
-<h3>El 97% de compromisos sobrestima la ejecución real, y el rezago se concentra en obra pública y contratación compleja</h3>
+<h3>La alta ejecución por compromisos no se traduce en pagos en la inversión, y el rezago se concentra en obra pública</h3>
 <h4>Lo que muestran los datos</h4>
-<p>El Distrito comprometió el 97,0% de su presupuesto, pero solo giró el 87,7%. La diferencia, 3,49 billones de rezago presupuestal, proviene casi por completo de la inversión, que giró el 84,2% de lo comprometido. El rezago no depende del tamaño del sector sino del tipo de gasto. Educación, el sector con mayores compromisos de inversión (7,74 billones), giró el 93% porque buena parte de su gasto es recurrente. Movilidad giró apenas el 54% y concentra el 42% del rezago de inversión, con el Instituto de Desarrollo Urbano dejando 1,10 billones sin girar, casi la mitad de lo que comprometió. Seguridad, Convivencia y Justicia giró el 51%, la Unidad de Mantenimiento Vial el 57% y la Universidad Distrital apenas el 19%.</p>
+<p>La ejecución por compromisos (97,0%) es alta, pero la ejecución de giros (87,7%) muestra que una parte de lo contratado aún no se había recibido ni pagado al cierre. La diferencia, 3,49 billones de rezago presupuestal, proviene casi por completo de la inversión, que giró el 84,2% de lo comprometido. El rezago no depende del tamaño del sector sino del tipo de gasto. Educación, el sector con mayores compromisos de inversión (7,74 billones), giró el 93% porque buena parte de su gasto es recurrente. Movilidad giró apenas el 54% y concentra el 42% del rezago de inversión, con el Instituto de Desarrollo Urbano dejando 1,10 billones sin girar, casi la mitad de lo que comprometió. Seguridad, Convivencia y Justicia giró el 51%, la Unidad de Mantenimiento Vial el 57% y la Universidad Distrital apenas el 19%.</p>
 <h4>Por qué ocurre</h4>
 <p>Todo gasto recorre la cadena presupuestal. Se expide el certificado de disponibilidad presupuestal (CDP), el registro presupuestal perfecciona el compromiso, se reconoce la obligación cuando el bien o servicio se recibe a satisfacción, y la tesorería hace el giro. En los gastos rígidos estas etapas ocurren casi al mismo tiempo, pero en la inversión pueden separarse por meses. Lo que queda entre el compromiso y el giro al 31 de diciembre tiene tres explicaciones posibles dentro de la norma.</p>
 <p><b>a) El bien o servicio se recibió, pero el pago no se alcanzó a tramitar.</b> La entidad reconoció la obligación, pero al cierre no se había radicado la cuenta de cobro, faltaban soportes o el pago no cabía en el PAC de diciembre. Estas obligaciones, junto con los anticipos pactados, se constituyen como cuentas por pagar.</p>
@@ -449,15 +450,19 @@ const short=n=>n.replace(/Secretaría Distrital de /i,"Sec. ").replace(/Secretar
 
 /* Tooltip */
 const tip=$("tip");
-document.addEventListener("pointermove",e=>{
-  const t=e.target.closest("[data-tip]");
+function placeTip(e){
+  const t=e.target.closest&&e.target.closest("[data-tip]");
   if(!t){tip.style.opacity=0;return}
   tip.innerHTML=t.dataset.tip;tip.style.opacity=1;
   const w=tip.offsetWidth,h=tip.offsetHeight;
-  tip.style.left=Math.min(e.clientX+14,innerWidth-w-8)+"px";
-  tip.style.top=(e.clientY+h+20>innerHeight?e.clientY-h-12:e.clientY+16)+"px";
-});
-const tipFor=(name,a)=>`<b>${esc(name)}</b>Disponible ${money(a.disponible)}<br>Comprometido ${money(a.compromisos)} (${pct(a.pc)})<br>Girado ${money(a.giros)}<br>Rezago ${money(a.reservas)}<br>Consolidación ${pct(a.cons)}`;
+  tip.style.left=Math.max(8,Math.min(e.clientX+14,innerWidth-w-8))+"px";
+  tip.style.top=Math.max(8,e.clientY+h+20>innerHeight?e.clientY-h-12:e.clientY+16)+"px";
+}
+document.addEventListener("pointermove",e=>{if(e.pointerType==="mouse")placeTip(e)});
+document.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse")placeTip(e)});
+addEventListener("scroll",()=>{tip.style.opacity=0},{passive:true});
+const peso=v=>"$"+nf(0).format(v);
+const tipFor=(name,a)=>`<b>${esc(name)}</b>Disponible ${money(a.disponible)}<br><span class="ex">${peso(a.disponible)}</span>Comprometido ${money(a.compromisos)} (${pct(a.pc)})<br><span class="ex">${peso(a.compromisos)}</span>Girado ${money(a.giros)} (${pct(a.cons)} de lo comprometido)<br><span class="ex">${peso(a.giros)}</span>Rezago ${money(a.reservas)}<br><span class="ex">${peso(a.reservas)}</span>`;
 
 function segRows(items,max,valFn,click){
   return items.map((it,i)=>{
@@ -599,19 +604,19 @@ $("m-tot").textContent=(T.mod<0?"−":"+")+money(Math.abs(T.mod))+" ("+pct(T.mod
 const mods=group(DATA.map(r=>({...r,k:r.entidad+" · "+r.rubro})),"k").filter(m=>m.mod!==0).sort((a,b)=>a.mod-b.mod);
 const mSel=[...mods.slice(0,6),...mods.slice(-6)];
 const mMax=Math.max(...mSel.map(m=>Math.abs(m.mod)));
-$("mods").innerHTML=`<div class="sb">`+mSel.map(m=>`<div class="row"><div class="lab" style="font-size:14px">${esc(short(m.key))}</div><div class="trk" data-tip="${esc(`<b>${esc(m.key)}</b>Inicial ${money(m.inicial)}<br>Disponible ${money(m.disponible)}<br>Variación ${pct(m.mod/m.inicial)}`)}"><div style="width:${Math.abs(m.mod)/mMax*100}%;background:${m.mod<0?"var(--res)":"var(--giro)"};border-radius:4px"></div><div style="flex:1"></div></div><div class="val num">${m.mod<0?"−":"+"}${money(Math.abs(m.mod))}</div></div>`).join("")+`</div>`;
+$("mods").innerHTML=`<div class="sb">`+mSel.map(m=>`<div class="row"><div class="lab" style="font-size:14px">${esc(short(m.key))}</div><div class="trk" data-tip="${esc(`<b>${esc(m.key)}</b>Inicial ${money(m.inicial)}<br><span class="ex">${peso(m.inicial)}</span>Disponible ${money(m.disponible)}<br><span class="ex">${peso(m.disponible)}</span>Variación ${pct(m.mod/m.inicial)}<br><span class="ex">${peso(m.mod)}</span>`)}"><div style="width:${Math.abs(m.mod)/mMax*100}%;background:${m.mod<0?"var(--res)":"var(--giro)"};border-radius:4px"></div><div style="flex:1"></div></div><div class="val num">${m.mod<0?"−":"+"}${money(Math.abs(m.mod))}</div></div>`).join("")+`</div>`;
 
 /* 3. Reservas */
 const shades={"Inversión directa":"var(--res)","Funcionamiento":"var(--sin)","Servicio de la deuda":"var(--ink)","Transferencias":"var(--giro)"};
 const parts=byRub.map(r=>({k:r.key,v:r.reservas/T.reservas})).sort((a,b)=>b.v-a.v).filter(p=>p.v>=.001);
 const cells=[];let acc=0;
 for(const p of parts){const n=Math.round((acc+p.v)*100)-Math.round(acc*100);acc+=p.v;for(let i=0;i<n;i++)cells.push(p.k)}
-$("waffle").innerHTML=cells.slice(0,100).map(k=>`<i style="background:${shades[k]}" data-tip="${esc("<b>"+esc(k)+"</b>"+pct(R[k].reservas/T.reservas)+" del rezago")}"></i>`).join("");
+$("waffle").innerHTML=cells.slice(0,100).map(k=>`<i style="background:${shades[k]}" data-tip="${esc(tipFor(k,R[k])+pct(R[k].reservas/T.reservas)+" del rezago total")}"></i>`).join("");
 $("w-leg").innerHTML=parts.map(p=>`<span><i style="background:${shades[p.k]}"></i>${esc(p.k)} ${pct(p.v)}</span>`).join("")+`<span class="mute">Transferencias y deuda, menos de 0,1%</span>`;
 $("w-inv").textContent=Math.round(R["Inversión directa"].reservas/T.reservas*100);
 $("w-tot").textContent=money(T.reservas);
 $("w-func").textContent=pct(T.reservas/R["Funcionamiento"].disponible,0);
-const secAll=group(DATA,"sector").sort((a,b)=>b.reservas-a.reservas).slice(0,10);
+const secAll=group(DATA,"sector").filter(x=>x.reservas>0).sort((a,b)=>b.reservas-a.reservas);
 $("rank-res").innerHTML=secAll.map(s=>`<div class="row"><div class="lab" style="font-size:14px">${esc(s.key)}</div><div class="trk" data-tip="${esc(tipFor(s.key,s))}"><div style="width:${s.reservas/secAll[0].reservas*100}%;background:var(--res);border-radius:4px"></div><div style="flex:1"></div></div><div class="val num">${money(s.reservas)}<small>${pct(s.reservas/T.reservas)} del total</small></div></div>`).join("");
 const topE=group(DATA,"entidad").sort((a,b)=>b.reservas-a.reservas).slice(0,10);
 $("tab-topres").innerHTML=`<thead><tr><th>Entidad</th><th>Sector</th><th class="r">Comprometido</th><th class="r">Rezago</th><th class="r">Rezago sobre compromisos</th><th class="r">Participación en el total</th></tr></thead><tbody>`+
