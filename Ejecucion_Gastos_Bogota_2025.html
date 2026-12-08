@@ -248,16 +248,19 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 </section>
 
 <style>
+.ecard{background:var(--bg);border-left:6px solid var(--line);border-radius:8px;padding:16px 18px}.ecard .kpi{background:var(--card)}
 .quad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px;font-size:14px}
 .quad div{border-top:3px solid var(--line);padding-top:8px}.quad div:nth-child(2){border-top-color:var(--res)}.quad div:first-child{border-top-color:var(--giro)}
 @media(max-width:700px){.quad{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="panel" id="p-entidades" role="tabpanel" data-lvl="4" hidden>
 <h2>Comprometer no es ejecutar</h2>
-<p class="lead">El nivel más particular. Cada burbuja es una entidad con su inversión directa. Casi todas comprometen por encima del 90%, así que la diferencia real está en cuánto lograron girar.</p>
+<p class="lead">El nivel más particular. Cada burbuja es una entidad con su inversión directa. Casi todas comprometen por encima del 90%, así que la diferencia real está en cuánto lograron girar. Seleccione una entidad en la lista, o haga clic en su burbuja, para resaltarla y ver su detalle.</p>
 <div class="sec">
+<div class="ctrl" style="margin-bottom:10px"><label for="e-sel">Entidad</label><select id="e-sel"></select><button type="button" id="e-clr">Ver todas</button></div>
 <div class="legend"><span><i style="background:var(--giro)"></i>Consolidación de 70% o más</span><span><i style="background:var(--res)"></i>Consolidación menor a 70%</span><span class="mute">Tamaño según presupuesto disponible</span></div>
 <div class="fig" id="scatter-box" style="min-height:460px"><svg id="scatter" role="img" aria-label="Matriz de compromisos frente a consolidación por entidad"></svg></div>
+<div id="e-card" hidden style="margin-top:14px"></div>
 <div class="quad">
 <div><b>Ejecución sólida.</b> Comprometen y pagan dentro de la vigencia, como Educación, el Fondo Financiero de Salud o la Contraloría.</div>
 <div><b>Rezago de pago.</b> Comprometen casi todo pero giran poco. Allí están el IDU, Seguridad, la UMV y la Universidad Distrital.</div>
@@ -732,6 +735,7 @@ $("hz-c3").innerHTML=`<div class="wf"><div class="yax">${ticks.map(t=>`<span sty
 /* 5. Matriz por entidad */
 const ent=group(inv,"entidad").filter(e=>e.disponible>0);
 const svg=$("scatter"),box=$("scatter-box");
+let selEnt="";
 function drawScatter(){
   const W=box.clientWidth,H=box.clientHeight;if(!W)return;
   const narrow=W<520,m={l:narrow?40:56,r:narrow?16:34,t:narrow?26:42,b:44};
@@ -744,13 +748,37 @@ function drawScatter(){
   g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(.7)}" y2="${Y(.7)}" stroke="var(--res)" stroke-dasharray="4 4" opacity=".7"/><text x="${m.l+6}" y="${Y(.7)-6}" font-size="12" fill="var(--res)">70% de consolidación</text>`;
   g+=`<text x="${(m.l+W-m.r)/2}" y="${H-6}" text-anchor="middle" font-size="12.5" fill="var(--mute)">Comprometido sobre disponible →</text>`;
   g+=`<text transform="translate(12 ${(m.t+H-m.b)/2}) rotate(-90)" text-anchor="middle" font-size="12.5" fill="var(--mute)">Girado sobre comprometido →</text>`;
-  for(const e of [...ent].sort((a,b)=>b.disponible-a.disponible)) g+=`<circle cx="${X(Math.max(e.pc,x0))}" cy="${Y(e.cons)}" r="${rad(e.disponible)}" fill="${e.cons<.7?"var(--res)":"var(--giro)"}" fill-opacity=".55" stroke="var(--card)" stroke-width="2" data-tip="${esc(tipFor(e.key,e))}"/>`;
-  const lab=[...ent].sort((a,b)=>b.reservas-a.reservas).slice(0,narrow?3:5).concat(narrow?[]:ent.filter(e=>e.cons<.3));
+  for(const e of [...ent].sort((a,b)=>b.disponible-a.disponible)){const on=!selEnt||e.key===selEnt;
+    g+=`<circle cx="${X(Math.max(e.pc,x0))}" cy="${Y(e.cons)}" r="${rad(e.disponible)}" fill="${e.cons<.7?"var(--res)":"var(--giro)"}" fill-opacity="${on?(selEnt?.85:.55):.12}" stroke="${selEnt&&on?"var(--ink)":"var(--card)"}" stroke-width="${selEnt&&on?3:2}" data-tip="${esc(tipFor(e.key,e))}" data-ent="${esc(e.key)}" style="cursor:pointer"/>`}
+  if(selEnt){const e=ent.find(x=>x.key===selEnt);if(e){const cx=X(Math.max(e.pc,x0)),cy=Y(e.cons);
+    g+=`<line x1="${cx}" x2="${cx}" y1="${cy}" y2="${H-m.b}" stroke="var(--ink)" stroke-dasharray="3 3" opacity=".5"/><line x1="${m.l}" x2="${cx}" y1="${cy}" y2="${cy}" stroke="var(--ink)" stroke-dasharray="3 3" opacity=".5"/>`}}
+  const lab=selEnt?ent.filter(e=>e.key===selEnt):[...ent].sort((a,b)=>b.reservas-a.reservas).slice(0,narrow?3:5).concat(narrow?[]:ent.filter(e=>e.cons<.3));
   for(const e of lab){const cx=X(Math.max(e.pc,x0)),cy=Y(e.cons),r=rad(e.disponible),left=cx>W*.6;
     g+=`<text x="${left?cx-r-5:cx+r+5}" y="${cy+4}" text-anchor="${left?"end":"start"}" font-size="12.5" font-weight="600" fill="var(--ink)" paint-order="stroke" stroke="var(--card)" stroke-width="4" style="pointer-events:none">${esc(short(e.key))}</text>`}
   svg.innerHTML=g;
 }
 const ro=new ResizeObserver(drawScatter);ro.observe(box);
+/* Selector de entidad */
+const eSel=$("e-sel");
+eSel.innerHTML=`<option value="">Todas las entidades</option>`+[...ent].sort((a,b)=>a.key.localeCompare(b.key,"es")).map(e=>`<option>${esc(e.key)}</option>`).join("");
+function quad(e){return e.cons<.7?["Rezago de pago","Compromete buena parte de su presupuesto pero gira menos del 70% de lo comprometido.","var(--res)"]:e.pc<.9?["Baja programación","Deja sin comprometer más del 10% de su presupuesto, saldo que fenece por el principio de anualidad.","var(--sin)"]:["Ejecución sólida","Compromete y paga la mayor parte de su presupuesto dentro de la vigencia.","var(--giro)"]}
+function setEnt(name){
+  selEnt=name||"";eSel.value=selEnt;drawScatter();
+  const card=$("e-card");
+  if(!selEnt){card.hidden=true;card.innerHTML="";return}
+  const e=ent.find(x=>x.key===selEnt),q=quad(e),all=DATA.filter(r=>r.entidad===selEnt),rubs=group(all,"rubro").sort((a,b)=>b.disponible-a.disponible),A=agg(all);
+  const k=(l,v,x)=>`<div class="kpi"><b class="num">${v}</b><span>${l}<br>${x}</span></div>`;
+  card.innerHTML=`<div class="ecard" style="border-left-color:${q[2]}"><h3 style="margin-bottom:2px">${esc(selEnt)}</h3>
+  <p class="small mute" style="margin-bottom:6px">Sector ${esc(all[0].sector)} · ${esc(all[0].cg)}</p>
+  <p style="margin-bottom:10px"><b>${q[0]} en inversión.</b> ${q[1]}</p>
+  <div class="kpis" style="margin-top:0">${k("Inversión disponible",money(e.disponible),peso(e.disponible))}${k("Comprometido, "+pct(e.pc)+" del disponible",money(e.compromisos),peso(e.compromisos))}${k("Girado, "+pct(e.cons)+" de lo comprometido",money(e.giros),peso(e.giros))}${k("Rezago, "+pct(e.reservas/T.reservas)+" del rezago del Distrito",money(e.reservas),peso(e.reservas))}</div>
+  ${rubs.length>1?`<h4 style="margin:14px 0 6px;font-size:14px">Todos sus tipos de gasto, ${money(A.disponible)} en total</h4><div class="sb">${segRows(rubs.map(r=>({...r,label:r.key})),Math.max(...rubs.map(r=>r.disponible)),r=>`${esc(money(r.disponible))}<small>${pct(r.cons)} girado</small>`)}</div>`:""}
+  </div>`;
+  card.hidden=false;
+}
+eSel.addEventListener("input",()=>setEnt(eSel.value));
+$("e-clr").addEventListener("click",()=>setEnt(""));
+svg.addEventListener("click",ev=>{const c=ev.target.closest("[data-ent]");if(c)setEnt(c.dataset.ent)});
 draws.entidades=drawScatter;
 
 $("go-decl").addEventListener("click",e=>{e.preventDefault();location.hash="glosario";setTimeout(()=>$("declaracion-ia").scrollIntoView(),60)});
