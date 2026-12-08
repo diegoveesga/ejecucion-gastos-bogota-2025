@@ -125,13 +125,13 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 <main class="wrap">
 
 <section class="panel" id="p-general" role="tabpanel" data-lvl="0">
-<h2>Un presupuesto de <span id="h-disp">37,38 billones</span>, con más de la mitad en inversión directa</h2>
-<p class="lead">El Presupuesto Anual reúne los recursos de la administración central, los establecimientos públicos, los entes autónomos universitarios y los organismos de control del Distrito. En 2025 agrupó <span id="h-ent">44</span> entidades con recursos asignados, de <span id="h-sec">17</span> sectores, y su gasto se distribuyó en cuatro tipologías, <span id="h-mix"></span>. No incluye los Fondos de Desarrollo Local ni las empresas distritales, que tienen presupuestos propios.</p>
-<p>Al cierre del año se comprometió el <b id="h-pc">97%</b> del disponible y se giró el <b id="h-pg">88%</b>. Esta herramienta recorre esa ejecución en seis pasos, de lo general a lo particular. Parte de la composición total del presupuesto, sigue con los tipos de gasto y el rezago presupuestal, baja a los sectores de inversión y termina en cada entidad, para cerrar con los hallazgos y la nota metodológica.</p>
+<h2>¿Cómo se compone el presupuesto de Bogotá en 2025?</h2>
+<p class="lead">El Presupuesto Anual reúne los recursos de la administración central, los establecimientos públicos, los entes autónomos universitarios y los organismos de control del Distrito. En 2025 dispuso de <b id="h-disp">37,38 billones</b> de pesos para <span id="h-ent">44</span> entidades de <span id="h-sec">17</span> sectores, repartidos en cuatro tipos de gasto, <span id="h-mix"></span>. No incluye los Fondos de Desarrollo Local ni las empresas distritales, que tienen presupuestos propios.</p>
+<p>Esta primera sección muestra la fotografía completa, es decir, cuánto dinero hubo, en qué tipo de gasto se concentró y cuánto se comprometió y se pagó al cierre del año. Al 31 de diciembre se comprometió el <b id="h-pc">97%</b> del disponible y se giró el <b id="h-pg">88%</b>. Es el punto de partida del recorrido, que en las siguientes pestañas baja de lo general a lo particular hasta llegar a cada entidad.</p>
 <div class="kpis" id="kpis"></div>
 
 <div class="sec">
-<h3>Composición global y jerarquía del presupuesto</h3>
+<h3>¿Dónde está el dinero? Del total del presupuesto a cada entidad</h3>
 <p class="small mute">Cada bloque es proporcional al presupuesto disponible y su color indica la consolidación, es decir, la parte de lo comprometido que se giró. Haga clic en un bloque para bajar de nivel y use la ruta superior para volver.</p>
 <div class="ctrl" role="group" aria-label="Orden de la jerarquía">
 <label>Jerarquía</label>
@@ -144,14 +144,14 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 </div>
 
 <div class="sec">
-<h3>Desglose por las cuatro tipologías de gasto</h3>
+<h3>Cuatro tipos de gasto, de la inversión al servicio de la deuda</h3>
 <div class="legend"><span><i style="background:var(--giro)"></i>Girado</span><span><i style="background:var(--res)"></i>Rezago, comprometido sin girar (reservas y cuentas por pagar)</span><span><i style="background:var(--sin)"></i>Sin comprometer</span></div>
 <div class="sb" id="hero-bars"></div>
 <div class="scroll" style="margin-top:16px"><table id="tab-rubros"></table></div>
 </div>
 
 <div class="sec">
-<h3>Base completa por entidad y tipo de gasto</h3>
+<h3>Consulte cualquier entidad y tipo de gasto</h3>
 <div class="ctrl">
 <select id="f-sec" aria-label="Sector"></select>
 <select id="f-rub" aria-label="Tipo de gasto"></select>
@@ -167,24 +167,29 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 </section>
 
 <section class="panel" id="p-tipos" role="tabpanel" data-lvl="1" hidden>
-<h2>El Distrito ejecuta a dos velocidades</h2>
-<p class="lead">Transferencias, servicio de la deuda y funcionamiento convierten casi todo lo comprometido en pago dentro del mismo año. La inversión directa pesa <b id="t-invsh">58%</b> del presupuesto, pero gira solo el <b id="t-invcons">84%</b> de lo que compromete.</p>
+<h2>No todo el gasto se ejecuta al mismo ritmo</h2>
+<p class="lead">Cada tipo de gasto tiene una dinámica distinta. Las transferencias, el funcionamiento y el servicio de la deuda son gastos rígidos, que se comprometen y se pagan casi al mismo tiempo porque corresponden a obligaciones legales o contractuales de causación inmediata. La inversión, en cambio, depende de contratos de obra, suministro y servicios, cuyo pago llega cuando se reciben los bienes. Por eso, aunque pesa el <b id="t-invsh">58%</b> del presupuesto, gira solo el <b id="t-invcons">84%</b> de lo que compromete.</p>
+<p>Esta sección compara cómo avanzó cada tipo de gasto en la cadena presupuestal y cómo cambió su asignación durante el año.</p>
 <div class="two">
 <div class="sec">
-<h3>Ciclo presupuestal por tipo de gasto</h3>
+<h3>Del presupuesto inicial al pago, paso a paso</h3>
 <div class="ctrl" role="group" aria-label="Tipo de gasto" id="ciclo-btn"></div>
+<div class="legend"><span><i style="background:var(--sin)"></i>Inicial</span><span><i style="background:#7d8590"></i>Disponible</span><span><i style="background:var(--ink)"></i>Comprometido</span><span><i style="background:var(--giro)"></i>Girado</span></div>
 <div id="ciclo"></div>
 <p class="small mute" id="ciclo-txt"></p>
 </div>
 <div class="sec">
-<h3>Consolidación por tipo de gasto</h3>
+<h3>¿Qué parte de lo comprometido se pagó en el año?</h3>
+<div class="legend"><span><i style="background:var(--giro)"></i>Giró 90% o más de lo comprometido</span><span><i style="background:var(--res)"></i>Giró menos del 90%</span></div>
 <div id="cons-bars"></div>
+<p class="small mute">Cada barra mide los giros sobre los compromisos. Una barra completa significa que todo lo comprometido se pagó en el año. A la derecha, el porcentaje y el valor que quedó como rezago.</p>
 <p class="small mute">Las transferencias inflan la ejecución global porque se comprometen y giran en el mismo acto. Sin ellas, el giro total sobre el disponible pasa de <b id="t-gall">87,7%</b> a <b id="t-gsin">84,2%</b>.</p>
 </div>
 </div>
 <div class="sec">
-<h3>Modificaciones al presupuesto durante el año</h3>
+<h3>Qué entidades ganaron y perdieron recursos durante 2025</h3>
 <p class="small mute">El disponible cerró <b id="m-tot"></b> frente al inicial. Estas son las mayores reducciones y adiciones netas por entidad y tipo de gasto.</p>
+<div class="legend"><span><i style="background:var(--res)"></i>Reducción neta</span><span><i style="background:var(--giro)"></i>Adición neta</span></div>
 <div id="mods"></div>
 </div>
 <div class="next"><button type="button" class="prev" data-go="general">← Panorama general</button><button type="button" data-go="reservas">Siguiente nivel, rezago presupuestal →</button></div>
@@ -196,22 +201,24 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 .big{font-size:clamp(34px,5vw,52px);font-weight:800;line-height:1;color:var(--res);margin:0 0 6px}
 </style>
 <section class="panel" id="p-reservas" role="tabpanel" data-lvl="2" hidden>
-<h2>De cada 100 pesos de rezago presupuestal, <span id="w-inv">96</span> son de inversión</h2>
-<p class="lead">El rezago presupuestal es lo comprometido que no se alcanzó a girar al 31 de diciembre. Se compone de cuentas por pagar, cuando el bien o servicio ya se recibió, y de reservas presupuestales, cuando aún no se ha entregado. Ambos se pagan en 2026 con cargo a los recursos de 2025. Como cada uno nace de un compromiso respaldado por la cadena presupuestal, no requiere nueva apropiación ni compite con el presupuesto de 2026. Lo que sí revela es que una parte de los bienes, obras y servicios contratados en 2025 todavía no se había recibido al cierre del año.</p>
+<h2>¿Cuánto quedó comprometido sin pagar al cierre del año?</h2>
+<p class="lead">El rezago presupuestal es la parte de lo comprometido que no se alcanzó a girar al 31 de diciembre. Incluye las cuentas por pagar, cuando el bien o servicio ya se recibió, y las reservas presupuestales, cuando todavía no se ha entregado. Ambas se pagan en 2026 con recursos de 2025, así que no compiten con el presupuesto del año siguiente. Lo que sí revelan es dónde se acumula el atraso entre la contratación y la entrega.</p>
+<p>Esta sección muestra el tamaño del rezago, de qué tipo de gasto proviene y en qué sectores y entidades se concentra.</p>
 <div class="two">
 <div class="sec">
+<h3>De cada 100 pesos de rezago, <span id="w-inv">96</span> vienen de la inversión</h3>
 <p class="big num" id="w-tot"></p>
 <p class="small mute" style="margin-bottom:16px">de rezago, el <b id="w-func"></b> de todo el funcionamiento anual del Presupuesto Anual</p>
 <div class="waffle" id="waffle" role="img" aria-label="Composición del rezago por tipo de gasto"></div>
 <div class="legend" id="w-leg" style="margin-top:14px"></div>
 </div>
 <div class="sec">
-<h3>Rezago por sector, todos los tipos de gasto</h3>
+<h3>Los sectores donde se concentra el rezago</h3>
 <div class="sb" id="rank-res"></div>
 </div>
 </div>
 <div class="sec">
-<h3>Rezago por entidad</h3>
+<h3>Busque el rezago de cada entidad</h3>
 <div class="ctrl">
 <select id="r-sec" aria-label="Sector"></select>
 <select id="r-rub" aria-label="Tipo de gasto"></select>
@@ -227,9 +234,11 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 </section>
 
 <section class="panel" id="p-sectores" role="tabpanel" data-lvl="3" hidden>
-<h2>Educación lidera los compromisos, Movilidad concentra el rezago</h2>
-<p class="lead">Este nivel se centra en la inversión directa, donde está el rezago. Educación comprometió casi todo y lo giró en buena parte porque incluye gasto recurrente. Movilidad, con el IDU a la cabeza, dejó cerca de la mitad de lo comprometido sin girar.</p>
+<h2>¿Qué sectores de inversión lograron pagar lo que contrataron?</h2>
+<p class="lead">La inversión es el componente más grande del presupuesto y el que concentra casi todo el rezago, por eso esta sección se enfoca solo en ella. Compara los 17 sectores según cuánto comprometieron y qué parte de eso giraron. La diferencia no depende del tamaño del sector sino del tipo de gasto que ejecuta. Los sectores con gasto recurrente, como Educación y Salud, pagan casi todo en el año. Los que ejecutan obra pública e infraestructura, como Movilidad y Seguridad, dejan una parte importante para el año siguiente.</p>
+<p>Al seleccionar un sector se ven sus entidades.</p>
 <div class="sec">
+<h3>Compromisos y giros de la inversión, sector por sector</h3>
 <div class="ctrl" role="group" aria-label="Ordenar sectores">
 <label>Ordenar por</label>
 <button type="button" data-s="compromisos" aria-pressed="true">Compromisos</button>
@@ -254,9 +263,11 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 @media(max-width:700px){.quad{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="panel" id="p-entidades" role="tabpanel" data-lvl="4" hidden>
-<h2>Comprometer no es ejecutar</h2>
-<p class="lead">El nivel más particular. Cada burbuja es una entidad con su inversión directa. Casi todas comprometen por encima del 90%, así que la diferencia real está en cuánto lograron girar. Seleccione una entidad en la lista, o haga clic en su burbuja, para resaltarla y ver su detalle.</p>
+<h2>¿Qué entidades comprometen y pagan a tiempo, y cuáles no?</h2>
+<p class="lead">Este es el nivel más detallado del análisis. La matriz ubica a cada entidad según dos preguntas. La primera es cuánto de su presupuesto de inversión comprometió, en el eje horizontal. La segunda es qué parte de lo comprometido logró pagar, en el eje vertical. Casi todas comprometen más del 90%, así que la diferencia real está en el pago.</p>
+<p>Las entidades quedan clasificadas en tres grupos, ejecución sólida, rezago de pago y baja programación. Seleccione una entidad en la lista, o haga clic en su burbuja, para ver su ubicación y su detalle.</p>
 <div class="sec">
+<h3>Matriz de calidad del gasto de inversión</h3>
 <div class="ctrl" style="margin-bottom:10px"><label for="e-sel">Entidad</label><select id="e-sel"></select><button type="button" id="e-clr">Ver todas</button></div>
 <div class="legend"><span><i style="background:var(--giro)"></i>Consolidación de 70% o más</span><span><i style="background:var(--res)"></i>Consolidación menor a 70%</span><span class="mute">Tamaño según presupuesto disponible</span></div>
 <div class="fig" id="scatter-box" style="min-height:460px"><svg id="scatter" role="img" aria-label="Matriz de compromisos frente a consolidación por entidad"></svg></div>
@@ -311,7 +322,7 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 </style>
 <section class="panel" id="p-hallazgos" role="tabpanel" hidden>
 <h2>Tres hallazgos para la toma de decisiones</h2>
-<p class="lead">Cada hallazgo se presenta con lo que muestran los datos, la explicación presupuestal y normativa, y la recomendación que se deriva de él.</p>
+<p class="lead">Los tres hallazgos resumen el análisis en el mismo orden del recorrido. El primero describe cómo está compuesto el presupuesto, el segundo cómo se ejecutó y dónde se atrasó, y el tercero cómo se ajustó durante el año. Cada uno presenta lo que muestran los datos, la explicación presupuestal y normativa, y una recomendación.</p>
 
 <article class="hz g">
 <div><span class="kl">Hallazgo 1</span><span class="k num">58,5%</span><span class="kl">del presupuesto disponible se destinó a inversión directa, frente a 12,9% en funcionamiento y 5,4% en servicio de la deuda</span></div>
@@ -369,8 +380,8 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 </section>
 
 <section class="panel" id="p-glosario" role="tabpanel" hidden>
-<h2>Glosario y normativa de referencia</h2>
-<p class="lead">Términos presupuestales usados en la herramienta, con su forma de cálculo cuando aplica, y las normas que enmarcan el análisis. Al final se incluye la declaración de uso de inteligencia artificial.</p>
+<h2>Conceptos y normas para leer este análisis</h2>
+<p class="lead">Esta sección reúne los términos presupuestales usados en la herramienta, con su forma de cálculo cuando aplica, y las normas que enmarcan el análisis. Incluye además la metodología, las limitaciones de la información disponible y la declaración de uso de inteligencia artificial.</p>
 
 <div class="sec">
 <h3>Vocabulario presupuestal</h3>
@@ -627,8 +638,8 @@ $("t-gall").textContent=pct(T.pg);$("t-gsin").textContent=pct(agg(DATA.filter(r=
 let ciclo="Inversión directa";
 function drawCiclo(){
   const a=R[ciclo],mx=Math.max(a.inicial,a.disponible);
-  const st=[["Inicial",a.inicial,"var(--sin)"],["Disponible",a.disponible,"var(--ink)"],["Comprometido",a.compromisos,"var(--giro)"],["Girado",a.giros,"var(--giro)"]];
-  $("ciclo").innerHTML=`<div class="sb tight">`+st.map(([l,v,c],i)=>`<div class="row"><div class="lab">${l}</div><div class="trk"><div style="width:${v/mx*100}%;background:${c};border-radius:4px;opacity:${i===3?1:i===2?.6:1}"></div><div style="flex:1"></div></div><div class="val num">${money(v)}<small>${i?pct(v/a.disponible)+" del disponible":"&nbsp;"}</small></div></div>`).join("")+`</div>`;
+  const st=[["Inicial",a.inicial,"var(--sin)"],["Disponible",a.disponible,"#7d8590"],["Comprometido",a.compromisos,"var(--ink)"],["Girado",a.giros,"var(--giro)"]];
+  $("ciclo").innerHTML=`<div class="sb tight">`+st.map(([l,v,c],i)=>`<div class="row"><div class="lab">${l}</div><div class="trk"><div style="width:${v/mx*100}%;background:${c};border-radius:4px"></div><div style="flex:1"></div></div><div class="val num">${money(v)}<small>${i?pct(v/a.disponible)+" del disponible":"&nbsp;"}</small></div></div>`).join("")+`</div>`;
   $("ciclo-txt").textContent=`${ciclo} pasó de ${money(a.inicial)} a ${money(a.disponible)} disponibles. De lo comprometido quedaron ${money(a.reservas)} sin girar.`;
   document.querySelectorAll("#ciclo-btn button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.r===ciclo));
 }
@@ -690,7 +701,7 @@ function drawSec(mode){
 function markSel(){document.querySelectorAll("#sec-bars .row").forEach((r,i)=>r.classList.toggle("sel",secSorted[i].key===selSec))}
 function drawDrill(){
   const s=secInv.find(x=>x.key===selSec),ents=group(s.rows,"entidad").sort((a,b)=>b.disponible-a.disponible);
-  $("drill-t").textContent=`Entidades de ${selSec}, inversión directa`;
+  $("drill-t").textContent=`Las entidades detrás del sector ${selSec}`;
   $("drill-bars").innerHTML=segRows(ents.map(e=>({...e,label:e.key,sub:pct(e.reservas/s.reservas,0)+" del rezago del sector"})),Math.max(...ents.map(e=>e.disponible)),e=>`${esc(money(e.compromisos))}<small>${pct(e.cons)} girado</small>`);
 }
 $("sec-bars").addEventListener("click",e=>{const r=e.target.closest(".row");if(!r)return;selSec=secSorted[+r.dataset.i].key;markSel();drawDrill()});
