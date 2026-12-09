@@ -154,6 +154,7 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 <h3>Consulte cualquier entidad y tipo de gasto</h3>
 <div class="ctrl">
 <select id="f-sec" aria-label="Sector"></select>
+<select id="f-ent" aria-label="Entidad"></select>
 <select id="f-rub" aria-label="Tipo de gasto"></select>
 <select id="f-cg" aria-label="Tipo de centro gestor"></select>
 <input id="f-q" type="search" placeholder="Buscar entidad" aria-label="Buscar entidad">
@@ -606,12 +607,19 @@ draws.general=drawTree;
 /* Explorador */
 const uniq=k=>[...new Set(DATA.map(r=>r[k]))].sort((a,b)=>a.localeCompare(b,"es"));
 const fill=(id,k,all)=>$(id).innerHTML=`<option value="">${all}</option>`+uniq(k).map(v=>`<option>${esc(v)}</option>`).join("");
-fill("f-sec","sector","Todos los sectores");fill("f-rub","rubro","Todos los tipos de gasto");fill("f-cg","cg","Todos los centros gestores");
+fill("f-sec","sector","Todos los sectores");
+function fillEnt(){const sc=$("f-sec").value,cur=$("f-ent").value;
+  const ents=[...new Set(DATA.filter(r=>!sc||r.sector===sc).map(r=>r.entidad))].sort((a,b)=>a.localeCompare(b,"es"));
+  $("f-ent").innerHTML=`<option value="">${sc?"Todas las entidades del sector ("+ents.length+")":"Todas las entidades ("+ents.length+")"}</option>`+ents.map(v=>`<option>${esc(v)}</option>`).join("");
+  $("f-ent").value=ents.includes(cur)?cur:"";}
+fillEnt();
+$("f-sec").addEventListener("input",fillEnt);
+fill("f-rub","rubro","Todos los tipos de gasto");fill("f-cg","cg","Todos los centros gestores");
 const COLS=[["entidad","Entidad",0],["sector","Sector",0],["rubro","Tipo de gasto",0],["disponible","Disponible",1],["compromisos","Comprometido",1],["pc","% comprometido",2],["giros","Girado",1],["cons","% consolidación",2],["reservas","Rezago",1]];
 let sortK="disponible",sortD=-1,cur=[];
 function rowsF(){
-  const s=$("f-sec").value,rb=$("f-rub").value,cg=$("f-cg").value,q=$("f-q").value.trim().toLowerCase();
-  return DATA.filter(r=>(!s||r.sector===s)&&(!rb||r.rubro===rb)&&(!cg||r.cg===cg)&&(!q||r.entidad.toLowerCase().includes(q)))
+  const s=$("f-sec").value,en=$("f-ent").value,rb=$("f-rub").value,cg=$("f-cg").value,q=$("f-q").value.trim().toLowerCase();
+  return DATA.filter(r=>(!s||r.sector===s)&&(!en||r.entidad===en)&&(!rb||r.rubro===rb)&&(!cg||r.cg===cg)&&(!q||r.entidad.toLowerCase().includes(q)))
     .map(r=>({...r,reservas:r.compromisos-r.giros,pc:r.compromisos/r.disponible,cons:r.compromisos?r.giros/r.compromisos:NaN}));
 }
 function drawExp(){
@@ -623,7 +631,7 @@ function drawExp(){
 }
 $("tab-exp").addEventListener("click",e=>{const th=e.target.closest("th");if(!th)return;const k=th.dataset.k;sortD=k===sortK?-sortD:(["entidad","sector","rubro"].includes(k)?1:-1);sortK=k;drawExp()});
 $("tab-exp").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("th"))e.target.click()});
-["f-sec","f-rub","f-cg","f-q"].forEach(id=>$(id).addEventListener("input",drawExp));
+["f-sec","f-ent","f-rub","f-cg","f-q"].forEach(id=>$(id).addEventListener("input",drawExp));
 $("b-copy").addEventListener("click",async()=>{
   const lines=[COLS.map(c=>c[1]).join("\t"),...cur.map(r=>COLS.map(([k,,t])=>t===2?(isFinite(r[k])?(r[k]*100).toFixed(2):""):r[k]).join("\t"))];
   try{await navigator.clipboard.writeText(lines.join("\n"));$("copy-ok").textContent="Tabla copiada, lista para pegar en Excel."}
