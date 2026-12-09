@@ -9,6 +9,7 @@ Para instrucciones paso a paso en Windows y Mac, abra el archivo **INSTRUCTIVO_D
 ```
 herramienta/
 ├── INSTRUCTIVO_DE_EJECUCION.pdf          instrucciones paso a paso para Windows y Mac
+├── Nota_Tecnica_Ejecucion_Bogota_2025.pdf nota técnica de una página con los tres hallazgos
 ├── Ejecucion_Gastos_Bogota_2025.html     sitio final con los datos, el archivo que se abre (se genera)
 ├── index.html                            redirección al sitio, requerida por GitHub Pages
 ├── datos/
